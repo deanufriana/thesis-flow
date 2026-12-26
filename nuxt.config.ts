@@ -1,0 +1,60 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-01',
+  devtools: { enabled: false },
+
+  modules: [
+    '@nuxtjs/tailwindcss',
+    'nuxt-auth-utils',
+  ],
+
+  css: ['~/assets/css/main.css'],
+
+  app: {
+    head: {
+      title: 'ThesisFlow — Academic Thesis Management',
+      htmlAttrs: { lang: 'en' },
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        {
+          name: 'description',
+          content: 'Modern academic thesis workflow, guidance card, scheduling, and QR verification portal.',
+        },
+      ],
+    },
+  },
+
+  runtimeConfig: {
+    databaseUrl: process.env.DATABASE_URL || 'postgresql://thesisflow:thesisflow@localhost:5432/thesisflow',
+    uploadDir: process.env.UPLOAD_DIR || './storage/uploads',
+    maxPdfSizeBytes: Number(process.env.MAX_PDF_SIZE_BYTES || 15 * 1024 * 1024),
+    maxAvatarSizeBytes: Number(process.env.MAX_AVATAR_SIZE_BYTES || 2 * 1024 * 1024),
+    smtpHost: process.env.SMTP_HOST || '',
+    smtpPort: Number(process.env.SMTP_PORT || 587),
+    smtpUser: process.env.SMTP_USER || '',
+    smtpPass: process.env.SMTP_PASS || '',
+    smtpFrom: process.env.SMTP_FROM || 'ThesisFlow <no-reply@thesisflow.local>',
+    session: {
+      password: process.env.NUXT_SESSION_PASSWORD || '',
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production' && (process.env.NUXT_PUBLIC_APP_URL || '').startsWith('https://'),
+      },
+    },
+    public: {
+      appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    },
+  },
+
+  typescript: {
+    strict: true,
+    typeCheck: false,
+  },
+
+  nitro: {
+    experimental: {
+      openAPI: false,
+    },
+  },
+})

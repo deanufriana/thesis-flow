@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: thesisflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: thesisflow
+      POSTGRES_PASSWORD: thesisflow
+      POSTGRES_DB: thesisflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thesisflow -d thesisflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: thesisflow-web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://thesisflow:thesisflow@postgres:5432/thesisflow
+      NUXT_SESSION_PASSWORD: ${NUXT_SESSION_PASSWORD:-change-this-to-a-32-character-secret-key!}
+      NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-http://localhost:3000}
+      UPLOAD_DIR: /app/storage/uploads
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads:/app/storage/uploads
+
+volumes:
+  pgdata:
+  uploads:
