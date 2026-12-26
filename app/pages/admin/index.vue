@@ -46,7 +46,7 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
         <UiCard class="p-5 transition hover:border-primary/50">
           <Building2 class="h-6 w-6 text-primary" />
           <h3 class="mt-3 font-semibold">Departments & Programs</h3>
-          <p class="mt-1 text-sm text-muted-foreground">Configure departments, concentrations, and Kaprodi.</p>
+          <p class="mt-1 text-sm text-muted-foreground">Configure departments, concentrations, and Program Head.</p>
         </UiCard>
       </NuxtLink>
       <NuxtLink to="/admin/settings">

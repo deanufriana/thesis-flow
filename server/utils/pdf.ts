@@ -150,7 +150,7 @@ export async function generateGuidanceCardPdf(data: GuidanceCardPdfData): Promis
           widths: [110, '*'],
           body: [
             [{ text: 'Student Name', bold: true }, data.student.name],
-            [{ text: 'Student ID (NIM)', bold: true }, data.student.identityNumber],
+            [{ text: 'Student ID', bold: true }, data.student.identityNumber],
             [{ text: 'Department', bold: true }, `${data.student.department} / ${data.student.concentration}`],
             [{ text: 'Thesis Title', bold: true }, data.thesis.title],
             [{ text: 'Current Stage', bold: true }, data.thesis.stage],
@@ -221,7 +221,7 @@ export async function generateTitleSubmissionPdf(data: {
           widths: [130, '*'],
           body: [
             [{ text: 'Student Name', bold: true }, data.studentName],
-            [{ text: 'Student ID (NIM)', bold: true }, data.studentId],
+            [{ text: 'Student ID', bold: true }, data.studentId],
             [{ text: 'Department', bold: true }, data.department],
             [{ text: 'Concentration', bold: true }, data.concentration],
           ],
@@ -237,7 +237,7 @@ export async function generateTitleSubmissionPdf(data: {
         columns: [
           {
             stack: [
-              { text: 'Head of Program (Kaprodi)', margin: [0, 0, 0, 48] },
+              { text: 'Program Head', margin: [0, 0, 0, 48] },
               { text: '_________________________', color: '#475569' },
             ],
           },

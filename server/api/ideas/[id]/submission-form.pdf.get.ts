@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
       description: schema.thesisIdeas.description,
       createdAt: schema.thesisIdeas.createdAt,
       studentName: schema.users.name,
-      studentNim: schema.users.identityNumber,
+      studentIdNumber: schema.users.identityNumber,
       departmentName: schema.departments.name,
       concentrationName: schema.concentrations.name,
     })
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     .limit(1)
 
   if (!idea) throw createError({ statusCode: 404, statusMessage: 'Thesis idea not found' })
-  if (user.role === 'MAHASISWA' && idea.studentId !== user.id) {
+  if (user.role === 'STUDENT' && idea.studentId !== user.id) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
 
@@ -38,7 +38,7 @@ export default defineEventHandler(async (event) => {
   const pdfBuffer = await generateTitleSubmissionPdf({
     institution,
     studentName: idea.studentName,
-    studentId: idea.studentNim,
+    studentId: idea.studentIdNumber,
     department: idea.departmentName || '—',
     concentration: idea.concentrationName || '—',
     title: idea.title,
@@ -47,6 +47,6 @@ export default defineEventHandler(async (event) => {
   })
 
   setHeader(event, 'Content-Type', 'application/pdf')
-  setHeader(event, 'Content-Disposition', `inline; filename="title-submission-${idea.studentNim}.pdf"`)
+  setHeader(event, 'Content-Disposition', `inline; filename="title-submission-${idea.studentIdNumber}.pdf"`)
   return pdfBuffer
 })

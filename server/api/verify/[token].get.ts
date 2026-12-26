@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
       completedAt: schema.theses.completedAt,
       qrToken: schema.theses.qrToken,
       studentName: schema.users.name,
-      studentNim: schema.users.identityNumber,
+      studentIdNumber: schema.users.identityNumber,
       departmentName: schema.departments.name,
       concentrationName: schema.concentrations.name,
     })
@@ -69,7 +69,7 @@ export default defineEventHandler(async (event) => {
     },
     student: {
       name: thesis.studentName,
-      identityNumber: thesis.studentNim,
+      identityNumber: thesis.studentIdNumber,
       department: thesis.departmentName,
       concentration: thesis.concentrationName,
     },

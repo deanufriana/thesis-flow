@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const db = useDb()
 
-  const filters = [eq(schema.users.role, 'DOSEN'), eq(schema.users.accountStatus, 'ACTIVE')]
+  const filters = [eq(schema.users.role, 'LECTURER'), eq(schema.users.accountStatus, 'ACTIVE')]
   if (typeof query.concentrationId === 'string' && query.concentrationId) {
     filters.push(eq(schema.users.concentrationId, query.concentrationId))
   }

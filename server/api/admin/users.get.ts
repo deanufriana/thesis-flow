@@ -7,8 +7,8 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const db = useDb()
 
-  const role = typeof query.role === 'string' && ['ADMIN', 'DOSEN', 'MAHASISWA'].includes(query.role)
-    ? (query.role as 'ADMIN' | 'DOSEN' | 'MAHASISWA')
+  const role = typeof query.role === 'string' && ['ADMIN', 'LECTURER', 'STUDENT'].includes(query.role)
+    ? (query.role as 'ADMIN' | 'LECTURER' | 'STUDENT')
     : undefined
   const status = typeof query.status === 'string' && ['PENDING', 'ACTIVE', 'SUSPENDED'].includes(query.status)
     ? (query.status as 'PENDING' | 'ACTIVE' | 'SUSPENDED')

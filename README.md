@@ -1,6 +1,6 @@
 # ThesisFlow
 
-Modern fullstack academic thesis management system — migrated and revamped from legacy CodeIgniter 3 (`sistem_skripsi`).
+Modern fullstack academic thesis management system — migrated and revamped from legacy CodeIgniter 3 (`legacy CI3 thesis system`).
 
 ## Tech Stack
 
@@ -35,7 +35,7 @@ pnpm dev
 | Role | Login ID | Password |
 | --- | --- | --- |
 | Admin | `admin` | `ChangeMe123!` |
-| Kaprodi (Head of Program) | `LEC-001` | `Lecturer123!` |
+| Program Head (Head of Program) | `LEC-001` | `Lecturer123!` |
 | Lecturer | `LEC-002` | `Lecturer123!` |
 | Student | `STU-2026-001` | `Student123!` |
 

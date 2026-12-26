@@ -5,7 +5,7 @@ const { data } = await useFetch<{
   items: Array<{
     id: string
     studentName: string
-    studentNim: string
+    studentIdNumber: string
     title: string
     stage: string
     finalGrade: string | null
@@ -37,14 +37,14 @@ const { data } = await useFetch<{
           <tr v-for="t in data?.items || []" :key="t.id">
             <td class="px-4 py-3">
               <div class="font-medium">{{ t.studentName }}</div>
-              <div class="text-xs font-mono text-muted-foreground">{{ t.studentNim }}</div>
+              <div class="text-xs font-mono text-muted-foreground">{{ t.studentIdNumber }}</div>
             </td>
             <td class="px-4 py-3 font-medium">{{ t.title }}</td>
             <td class="px-4 py-3">
               <UiStatusBadge :status="t.stage" />
             </td>
             <td class="px-4 py-3 text-right">
-              <NuxtLink :to="`/dosen/theses/${t.id}`">
+              <NuxtLink :to="`/lecturer/theses/${t.id}`">
                 <UiButton variant="outline" size="sm">Open</UiButton>
               </NuxtLink>
             </td>

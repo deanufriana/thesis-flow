@@ -71,7 +71,7 @@ async function handleSubmit() {
       </div>
 
       <div class="space-y-1.5">
-        <label class="text-sm font-medium">Student ID (NIM)</label>
+        <label class="text-sm font-medium">Student ID</label>
         <UiInput v-model="form.identityNumber" placeholder="STU-2026-002" required />
       </div>
 

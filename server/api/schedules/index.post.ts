@@ -2,11 +2,11 @@ import { eq } from 'drizzle-orm'
 import { useDb, schema } from '../../db'
 import { createScheduleSchema } from '#shared/utils/validation'
 import { parseBody } from '../../utils/validate'
-import { requireKaprodi } from '../../utils/rbac'
+import { requireProgramHead } from '../../utils/rbac'
 import { createNotificationsBatch } from '../../utils/notifications'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireKaprodi(event)
+  const user = await requireProgramHead(event)
   const input = await parseBody(event, createScheduleSchema)
   const db = useDb()
 

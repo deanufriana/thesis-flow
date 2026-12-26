@@ -2,11 +2,11 @@ import { eq } from 'drizzle-orm'
 import { useDb, schema } from '../../../db'
 import { gradeThesisSchema, scoreToGrade } from '#shared/utils/validation'
 import { parseBody } from '../../../utils/validate'
-import { requireKaprodi } from '../../../utils/rbac'
+import { requireProgramHead } from '../../../utils/rbac'
 import { createNotification } from '../../../utils/notifications'
 
 export default defineEventHandler(async (event) => {
-  const reviewer = await requireKaprodi(event)
+  const reviewer = await requireProgramHead(event)
   const thesisId = getRouterParam(event, 'id')
   if (!thesisId) throw createError({ statusCode: 400, statusMessage: 'Missing thesis ID' })
 
@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
 
   if (
     reviewer.role !== 'ADMIN' &&
-    (!thesis.concentrationId || !reviewer.kaprodiConcentrationIds.includes(thesis.concentrationId))
+    (!thesis.concentrationId || !reviewer.headedConcentrationIds.includes(thesis.concentrationId))
   ) {
     throw createError({ statusCode: 403, statusMessage: 'You can only grade theses in your program' })
   }
@@ -61,7 +61,7 @@ export default defineEventHandler(async (event) => {
         type: 'THESIS_GRADED',
         title: 'Final thesis grade published!',
         message: `Congratulations! Your thesis "${thesis.title}" received ${input.finalScore} (${finalGrade}).`,
-        actionUrl: '/mahasiswa/thesis',
+        actionUrl: '/student/thesis',
       },
       tx,
     )

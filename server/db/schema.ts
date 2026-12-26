@@ -20,7 +20,7 @@ import {
 // Enums
 // ---------------------------------------------------------------------------
 
-export const userRoleEnum = pgEnum('user_role', ['ADMIN', 'DOSEN', 'MAHASISWA'])
+export const userRoleEnum = pgEnum('user_role', ['ADMIN', 'LECTURER', 'STUDENT'])
 
 export const accountStatusEnum = pgEnum('account_status', ['PENDING', 'ACTIVE', 'SUSPENDED'])
 
@@ -48,8 +48,8 @@ export const documentTypeEnum = pgEnum('document_type', [
 ])
 
 export const scheduleTypeEnum = pgEnum('schedule_type', [
-  'SEMINAR_PROPOSAL',
-  'SIDANG_SKRIPSI',
+  'PROPOSAL_SEMINAR',
+  'THESIS_DEFENSE',
   'GENERAL',
 ])
 

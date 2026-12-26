@@ -17,7 +17,7 @@ const pendingIdeas = computed(() => (ideas.value?.items || []).filter((i) => i.s
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Head of Program (Kaprodi)</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Program Head</h1>
       <p class="text-sm text-muted-foreground">Welcome, {{ user?.name }} • Oversee ideas, advisors, and schedules.</p>
     </div>
 
@@ -40,19 +40,19 @@ const pendingIdeas = computed(() => (ideas.value?.items || []).filter((i) => i.s
     </div>
 
     <div class="grid gap-4 sm:grid-cols-3">
-      <NuxtLink to="/kaprodi/ideas">
+      <NuxtLink to="/program-head/ideas">
         <UiCard class="p-5 hover:border-primary/50 transition">
           <h3 class="font-semibold flex items-center justify-between">Review Ideas <ArrowRight class="h-4 w-4" /></h3>
           <p class="mt-1 text-sm text-muted-foreground">Approve topics and assign Primary & Co-Advisors.</p>
         </UiCard>
       </NuxtLink>
-      <NuxtLink to="/kaprodi/schedules">
+      <NuxtLink to="/program-head/schedules">
         <UiCard class="p-5 hover:border-primary/50 transition">
           <h3 class="font-semibold flex items-center justify-between">Schedules <ArrowRight class="h-4 w-4" /></h3>
           <p class="mt-1 text-sm text-muted-foreground">Schedule proposal seminars and final defenses.</p>
         </UiCard>
       </NuxtLink>
-      <NuxtLink to="/kaprodi/archive">
+      <NuxtLink to="/program-head/archive">
         <UiCard class="p-5 hover:border-primary/50 transition">
           <h3 class="font-semibold flex items-center justify-between">Alumni Archive <ArrowRight class="h-4 w-4" /></h3>
           <p class="mt-1 text-sm text-muted-foreground">Browse completed and graded theses.</p>

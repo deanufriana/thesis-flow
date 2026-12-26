@@ -1,5 +1,5 @@
 {
-  "id": "1165746c-f651-4106-92c8-bef9165fec72",
+  "id": "8630558e-7bf5-4ef8-ad2e-73b46537b58a",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1565,8 +1565,8 @@
       "name": "schedule_type",
       "schema": "public",
       "values": [
-        "SEMINAR_PROPOSAL",
-        "SIDANG_SKRIPSI",
+        "PROPOSAL_SEMINAR",
+        "THESIS_DEFENSE",
         "GENERAL"
       ]
     },
@@ -1604,8 +1604,8 @@
       "schema": "public",
       "values": [
         "ADMIN",
-        "DOSEN",
-        "MAHASISWA"
+        "LECTURER",
+        "STUDENT"
       ]
     }
   },

@@ -5,11 +5,11 @@ import { requireRole, requireThesisAccess } from '../../utils/rbac'
 import { createNotification } from '../../utils/notifications'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireRole(event, ['DOSEN', 'ADMIN'])
+  const user = await requireRole(event, ['LECTURER', 'ADMIN'])
   const input = await parseBody(event, createGuidanceSchema)
   const { thesis, isSupervisor } = await requireThesisAccess(event, input.thesisId)
 
-  if (user.role === 'DOSEN' && !isSupervisor) {
+  if (user.role === 'LECTURER' && !isSupervisor) {
     throw createError({
       statusCode: 403,
       statusMessage: 'Only assigned advisors can record guidance notes for this thesis',
@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
     type: 'GUIDANCE_ADDED',
     title: 'New guidance note recorded',
     message: `${user.name} added a guidance card note for ${input.meetingDate}.`,
-    actionUrl: '/mahasiswa/thesis',
+    actionUrl: '/student/thesis',
   })
 
   setResponseStatus(event, 201)

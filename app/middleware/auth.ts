@@ -15,13 +15,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (path.startsWith('/admin') && current.role !== 'ADMIN') {
     return navigateTo(homePath.value)
   }
-  if (path.startsWith('/kaprodi') && current.role !== 'ADMIN' && !current.isKaprodi) {
+  if (path.startsWith('/program-head') && current.role !== 'ADMIN' && !current.isProgramHead) {
     return navigateTo(homePath.value)
   }
-  if (path.startsWith('/dosen') && current.role !== 'DOSEN' && current.role !== 'ADMIN') {
+  if (path.startsWith('/lecturer') && current.role !== 'LECTURER' && current.role !== 'ADMIN') {
     return navigateTo(homePath.value)
   }
-  if (path.startsWith('/mahasiswa') && current.role !== 'MAHASISWA') {
+  if (path.startsWith('/student') && current.role !== 'STUDENT') {
     return navigateTo(homePath.value)
   }
 })

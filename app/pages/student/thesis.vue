@@ -63,7 +63,7 @@ async function uploadPdf() {
     <div v-if="!thesisId" class="rounded-xl border bg-card p-10 text-center space-y-3">
       <h1 class="text-xl font-semibold">No Approved Thesis Yet</h1>
       <p class="text-sm text-muted-foreground">Submit a thesis idea first to start your supervision process.</p>
-      <NuxtLink to="/mahasiswa/ideas">
+      <NuxtLink to="/student/ideas">
         <UiButton>Go to Thesis Ideas</UiButton>
       </NuxtLink>
     </div>
@@ -91,6 +91,10 @@ async function uploadPdf() {
         </div>
       </div>
 
+      <UiCard class="p-5">
+        <ThesisStepper :stage="detail.thesis.stage" />
+      </UiCard>
+
       <UiCard v-if="detail.thesis.finalScore" class="border-emerald-200 bg-emerald-50/70 p-4 flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-emerald-900">Thesis Completed & Graded</p>
@@ -108,7 +112,7 @@ async function uploadPdf() {
           <div v-for="s in detail.supervisors" :key="s.id" class="rounded-lg border p-3.5 text-sm">
             <div class="flex items-center justify-between">
               <span class="font-medium">Advisor {{ s.position }}: {{ s.lecturerName }}</span>
-              <span class="font-mono text-xs text-muted-foreground">{{ s.lecturerNip }}</span>
+              <span class="font-mono text-xs text-muted-foreground">{{ s.lecturerIdNumber }}</span>
             </div>
             <div class="mt-2 flex gap-4 text-xs text-muted-foreground">
               <span>Proposal: <UiStatusBadge :status="s.proposalStatus" /></span>
@@ -122,15 +126,13 @@ async function uploadPdf() {
           <form class="space-y-3" @submit.prevent="uploadPdf">
             <div v-if="uploadErr" class="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{{ uploadErr }}</div>
             <div v-if="uploadMsg" class="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{{ uploadMsg }}</div>
-            <div class="grid gap-3 sm:grid-cols-2">
-              <select v-model="docType" class="h-9 rounded-md border border-input bg-background px-3 text-sm">
-                <option value="PROPOSAL">Proposal</option>
-                <option value="THESIS_DRAFT">Thesis Draft</option>
-                <option value="REVISION">Revision</option>
-                <option value="THESIS_FINAL">Final Thesis</option>
-              </select>
-              <input type="file" accept="application/pdf" class="text-xs file:mr-2 file:rounded file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary" required @change="onFileChange" />
-            </div>
+            <select v-model="docType" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="PROPOSAL">Proposal</option>
+              <option value="THESIS_DRAFT">Thesis Draft</option>
+              <option value="REVISION">Revision</option>
+              <option value="THESIS_FINAL">Final Thesis</option>
+            </select>
+            <FileDropzone v-model="selectedFile" />
             <UiInput v-model="docNote" placeholder="Optional note about this version..." />
             <UiButton type="submit" size="sm" :disabled="uploading || !selectedFile">
               <Upload class="h-4 w-4" /> {{ uploading ? 'Uploading...' : 'Upload PDF' }}

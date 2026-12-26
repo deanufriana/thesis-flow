@@ -38,7 +38,7 @@ const newUser = reactive({
   identityNumber: '',
   name: '',
   email: '',
-  role: 'DOSEN' as 'ADMIN' | 'DOSEN' | 'MAHASISWA',
+  role: 'LECTURER' as 'ADMIN' | 'LECTURER' | 'STUDENT',
   departmentId: '',
   concentrationId: '',
 })
@@ -54,7 +54,7 @@ async function createUser() {
     },
   })
   showAdd.value = false
-  Object.assign(newUser, { identityNumber: '', name: '', email: '', role: 'DOSEN', departmentId: '', concentrationId: '' })
+  Object.assign(newUser, { identityNumber: '', name: '', email: '', role: 'LECTURER', departmentId: '', concentrationId: '' })
   message.value = 'User created and password setup link sent (check server console if SMTP is not configured).'
   await refresh()
 }
@@ -90,12 +90,12 @@ async function sendInvite(id: string) {
     <UiCard v-if="showAdd" class="p-5">
       <h2 class="font-semibold mb-4">Create User (Sends Password Setup Link)</h2>
       <form class="grid gap-4 sm:grid-cols-3" @submit.prevent="createUser">
-        <UiInput v-model="newUser.identityNumber" placeholder="NIP / NIM / Username" required />
+        <UiInput v-model="newUser.identityNumber" placeholder="Lecturer ID / Student ID / Username" required />
         <UiInput v-model="newUser.name" placeholder="Full Name" required />
         <UiInput v-model="newUser.email" type="email" placeholder="Email" required />
         <select v-model="newUser.role" class="h-9 rounded-md border border-input bg-background px-3 text-sm">
-          <option value="DOSEN">Lecturer (DOSEN)</option>
-          <option value="MAHASISWA">Student (MAHASISWA)</option>
+          <option value="LECTURER">Lecturer (LECTURER)</option>
+          <option value="STUDENT">Student (STUDENT)</option>
           <option value="ADMIN">Admin</option>
         </select>
         <select v-model="newUser.departmentId" class="h-9 rounded-md border border-input bg-background px-3 text-sm">
@@ -122,8 +122,8 @@ async function sendInvite(id: string) {
       <UiInput v-model="search" placeholder="Search name, ID, email..." class="max-w-xs" />
       <select v-model="roleFilter" class="h-9 rounded-md border border-input bg-background px-3 text-sm">
         <option value="">All roles</option>
-        <option value="MAHASISWA">Students</option>
-        <option value="DOSEN">Lecturers</option>
+        <option value="STUDENT">Students</option>
+        <option value="LECTURER">Lecturers</option>
         <option value="ADMIN">Admins</option>
       </select>
       <select v-model="statusFilter" class="h-9 rounded-md border border-input bg-background px-3 text-sm">

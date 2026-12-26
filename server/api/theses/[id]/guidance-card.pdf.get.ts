@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
       stage: schema.theses.stage,
       qrToken: schema.theses.qrToken,
       studentName: schema.users.name,
-      studentNim: schema.users.identityNumber,
+      studentIdNumber: schema.users.identityNumber,
       departmentName: schema.departments.name,
       concentrationName: schema.concentrations.name,
     })
@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
     verifyUrl,
     student: {
       name: thesis.studentName,
-      identityNumber: thesis.studentNim,
+      identityNumber: thesis.studentIdNumber,
       department: thesis.departmentName || '—',
       concentration: thesis.concentrationName || '—',
     },
@@ -79,6 +79,6 @@ export default defineEventHandler(async (event) => {
   })
 
   setHeader(event, 'Content-Type', 'application/pdf')
-  setHeader(event, 'Content-Disposition', `inline; filename="guidance-card-${thesis.studentNim}.pdf"`)
+  setHeader(event, 'Content-Disposition', `inline; filename="guidance-card-${thesis.studentIdNumber}.pdf"`)
   return pdfBuffer
 })

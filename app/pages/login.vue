@@ -34,7 +34,7 @@ async function handleLogin() {
   <UiCard class="p-6">
     <h1 class="text-xl font-semibold">Sign in to ThesisFlow</h1>
     <p class="mt-1 text-sm text-muted-foreground">
-      Enter your NIM, NIP, username, or email address.
+      Enter your Student ID, Lecturer ID, username, or email address.
     </p>
 
     <form class="mt-6 space-y-4" @submit.prevent="handleLogin">

@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     createdAt: schema.schedules.createdAt,
   }
 
-  if (user.role === 'ADMIN' || user.isKaprodi) {
+  if (user.role === 'ADMIN' || user.isProgramHead) {
     const items = await db
       .select(baseSelect)
       .from(schema.schedules)
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     return { items }
   }
 
-  if (user.role === 'MAHASISWA') {
+  if (user.role === 'STUDENT') {
     const ownTheses = await db
       .select({ id: schema.theses.id })
       .from(schema.theses)

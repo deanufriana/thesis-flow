@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
       email: emailLower,
       phone: input.phone || null,
       passwordHash: hashPassword(input.password),
-      role: 'MAHASISWA',
+      role: 'STUDENT',
       accountStatus: 'PENDING',
       studentStage: 'REGISTERED',
       departmentId: input.departmentId,

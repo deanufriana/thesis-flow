@@ -6,7 +6,7 @@ export const loginSchema = z.object({
 })
 
 export const registerSchema = z.object({
-  identityNumber: z.string().trim().min(3, 'Student ID (NIM) is required').max(50),
+  identityNumber: z.string().trim().min(3, 'Student ID is required').max(50),
   name: z.string().trim().min(2, 'Full name is required').max(120),
   email: z.string().trim().email('Valid email is required').max(180),
   phone: z.string().trim().max(30).optional().or(z.literal('')),
@@ -37,7 +37,7 @@ export const createUserSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(180),
   phone: z.string().trim().max(30).optional().or(z.literal('')),
-  role: z.enum(['ADMIN', 'DOSEN', 'MAHASISWA']),
+  role: z.enum(['ADMIN', 'LECTURER', 'STUDENT']),
   departmentId: z.string().uuid().nullable().optional(),
   concentrationId: z.string().uuid().nullable().optional(),
   password: z.string().min(8).max(100).optional(),
@@ -102,7 +102,7 @@ export const gradeThesisSchema = z.object({
 
 export const createScheduleSchema = z.object({
   thesisId: z.string().uuid().nullable().optional(),
-  type: z.enum(['SEMINAR_PROPOSAL', 'SIDANG_SKRIPSI', 'GENERAL']),
+  type: z.enum(['PROPOSAL_SEMINAR', 'THESIS_DEFENSE', 'GENERAL']),
   title: z.string().trim().min(3).max(200),
   location: z.string().trim().min(2).max(200),
   startsAt: z.string().datetime({ offset: true }),

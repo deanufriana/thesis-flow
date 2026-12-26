@@ -34,7 +34,7 @@ const [{ data: thesesData }, { data: schedulesData }] = await Promise.all([
     <UiCard class="p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="font-semibold">Recent Supervised Theses</h2>
-        <NuxtLink to="/dosen/theses">
+        <NuxtLink to="/lecturer/theses">
           <UiButton variant="outline" size="sm">View All <ArrowRight class="h-3.5 w-3.5" /></UiButton>
         </NuxtLink>
       </div>
@@ -45,12 +45,12 @@ const [{ data: thesesData }, { data: schedulesData }] = await Promise.all([
         <NuxtLink
           v-for="t in thesesData.items.slice(0, 5)"
           :key="t.id"
-          :to="`/dosen/theses/${t.id}`"
+          :to="`/lecturer/theses/${t.id}`"
           class="flex items-center justify-between py-3 hover:bg-muted/30 rounded px-2"
         >
           <div>
             <p class="font-medium text-sm">{{ t.title }}</p>
-            <p class="text-xs text-muted-foreground">{{ t.studentName }} ({{ t.studentNim }})</p>
+            <p class="text-xs text-muted-foreground">{{ t.studentName }} ({{ t.studentIdNumber }})</p>
           </div>
           <UiStatusBadge :status="t.stage" />
         </NuxtLink>

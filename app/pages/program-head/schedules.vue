@@ -18,7 +18,7 @@ const [{ data: schedules, refresh }, { data: theses }] = await Promise.all([
 
 const form = reactive({
   thesisId: '',
-  type: 'SEMINAR_PROPOSAL' as 'SEMINAR_PROPOSAL' | 'SIDANG_SKRIPSI' | 'GENERAL',
+  type: 'PROPOSAL_SEMINAR' as 'PROPOSAL_SEMINAR' | 'THESIS_DEFENSE' | 'GENERAL',
   title: '',
   location: '',
   dateTimeLocal: '',
@@ -59,8 +59,8 @@ async function createSchedule() {
       <h2 class="font-semibold mb-4">Create Schedule</h2>
       <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="createSchedule">
         <select v-model="form.type" class="h-9 rounded-md border border-input bg-background px-3 text-sm">
-          <option value="SEMINAR_PROPOSAL">Proposal Seminar</option>
-          <option value="SIDANG_SKRIPSI">Final Defense</option>
+          <option value="PROPOSAL_SEMINAR">Proposal Seminar</option>
+          <option value="THESIS_DEFENSE">Final Defense</option>
           <option value="GENERAL">General Event</option>
         </select>
         <select v-model="form.thesisId" class="h-9 rounded-md border border-input bg-background px-3 text-sm">

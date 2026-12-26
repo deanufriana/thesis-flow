@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
         passwordHash: hashPassword(tempPassword),
         role: input.role,
         accountStatus: 'ACTIVE',
-        studentStage: input.role === 'MAHASISWA' ? 'REGISTERED' : null,
+        studentStage: input.role === 'STUDENT' ? 'REGISTERED' : null,
         departmentId: input.departmentId ?? null,
         concentrationId: input.concentrationId ?? null,
       })

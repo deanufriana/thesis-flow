@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
       type: 'ACCOUNT_APPROVED',
       title: 'Account approved',
       message: 'Your ThesisFlow account is now active. You can submit thesis ideas and access your dashboard.',
-      actionUrl: '/mahasiswa',
+      actionUrl: '/student',
     })
   }
 

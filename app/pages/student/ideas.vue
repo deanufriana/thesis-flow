@@ -31,7 +31,7 @@ async function submitIdea() {
     })
     title.value = ''
     description.value = ''
-    successMsg.value = 'Thesis idea submitted for Kaprodi review.'
+    successMsg.value = 'Thesis idea submitted for Program Head review.'
     await refresh()
   } catch (err: any) {
     errorMsg.value = err?.data?.statusMessage || 'Failed to submit idea'

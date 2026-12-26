@@ -6,7 +6,7 @@ import { requireRole } from '../../utils/rbac'
 import { createNotification } from '../../utils/notifications'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireRole(event, ['MAHASISWA'])
+  const user = await requireRole(event, ['STUDENT'])
   const input = await parseBody(event, createIdeaSchema)
   const db = useDb()
 
@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
     })
     .returning()
 
-  // Notify Kaprodi of student's concentration
+  // Notify Program Head of student's concentration
   if (user.concentrationId) {
     const [conc] = await db
       .select({ headLecturerId: schema.concentrations.headLecturerId })
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
         type: 'IDEA_SUBMITTED',
         title: 'New thesis idea submitted',
         message: `${user.name} (${user.identityNumber}) submitted: "${input.title}"`,
-        actionUrl: '/kaprodi/ideas',
+        actionUrl: '/program-head/ideas',
       })
     }
   }

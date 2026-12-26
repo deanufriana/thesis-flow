@@ -2,11 +2,11 @@ import { eq } from 'drizzle-orm'
 import { useDb, schema } from '../../../db'
 import { reviewIdeaSchema } from '#shared/utils/validation'
 import { parseBody } from '../../../utils/validate'
-import { requireKaprodi } from '../../../utils/rbac'
+import { requireProgramHead } from '../../../utils/rbac'
 import { createNotification, createNotificationsBatch } from '../../../utils/notifications'
 
 export default defineEventHandler(async (event) => {
-  const reviewer = await requireKaprodi(event)
+  const reviewer = await requireProgramHead(event)
   const ideaId = getRouterParam(event, 'id')
   if (!ideaId) throw createError({ statusCode: 400, statusMessage: 'Missing idea ID' })
 
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
 
   if (
     reviewer.role !== 'ADMIN' &&
-    (!idea.concentrationId || !reviewer.kaprodiConcentrationIds.includes(idea.concentrationId))
+    (!idea.concentrationId || !reviewer.headedConcentrationIds.includes(idea.concentrationId))
   ) {
     throw createError({ statusCode: 403, statusMessage: 'You can only review ideas in your program' })
   }
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
       type: `IDEA_${input.decision}`,
       title: input.decision === 'REJECTED' ? 'Thesis idea rejected' : 'Revision requested for thesis idea',
       message: input.reviewNote || `"${idea.title}" was marked as ${input.decision.toLowerCase()}.`,
-      actionUrl: '/mahasiswa/ideas',
+      actionUrl: '/student/ideas',
     })
 
     return { item: updated }
@@ -134,7 +134,7 @@ export default defineEventHandler(async (event) => {
           type: 'IDEA_APPROVED',
           title: 'Thesis idea approved!',
           message: `Your idea "${idea.title}" has been approved and advisors have been assigned.`,
-          actionUrl: '/mahasiswa/thesis',
+          actionUrl: '/student/thesis',
         },
         {
           recipientId: input.supervisor1Id!,
@@ -142,7 +142,7 @@ export default defineEventHandler(async (event) => {
           type: 'SUPERVISOR_ASSIGNED',
           title: 'Assigned as Primary Advisor',
           message: `You have been assigned as Advisor 1 for ${idea.studentName}: "${idea.title}".`,
-          actionUrl: `/dosen/theses/${thesis!.id}`,
+          actionUrl: `/lecturer/theses/${thesis!.id}`,
         },
         {
           recipientId: input.supervisor2Id!,
@@ -150,7 +150,7 @@ export default defineEventHandler(async (event) => {
           type: 'SUPERVISOR_ASSIGNED',
           title: 'Assigned as Co-Advisor',
           message: `You have been assigned as Advisor 2 for ${idea.studentName}: "${idea.title}".`,
-          actionUrl: `/dosen/theses/${thesis!.id}`,
+          actionUrl: `/lecturer/theses/${thesis!.id}`,
         },
       ],
       tx,

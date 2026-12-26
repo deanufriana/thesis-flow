@@ -52,7 +52,7 @@ const activeThesis = computed(() => thesesData.value?.items?.[0] || null)
       </div>
       <p class="text-sm text-muted-foreground line-clamp-2">{{ activeThesis.abstract }}</p>
       <div class="flex flex-wrap gap-3 pt-2">
-        <NuxtLink to="/mahasiswa/thesis">
+        <NuxtLink to="/student/thesis">
           <UiButton>Open Thesis Workspace <ArrowRight class="h-4 w-4" /></UiButton>
         </NuxtLink>
         <a :href="`/api/theses/${activeThesis.id}/guidance-card.pdf`" target="_blank">
@@ -64,9 +64,9 @@ const activeThesis = computed(() => thesesData.value?.items?.[0] || null)
     <UiCard v-else class="p-6 space-y-3">
       <h2 class="text-lg font-semibold">Start your thesis journey</h2>
       <p class="text-sm text-muted-foreground">
-        Submit a thesis idea proposal to be reviewed by your Head of Program (Kaprodi).
+        Submit a thesis idea proposal to be reviewed by your Program Head.
       </p>
-      <NuxtLink to="/mahasiswa/ideas">
+      <NuxtLink to="/student/ideas">
         <UiButton>Submit Thesis Idea <ArrowRight class="h-4 w-4" /></UiButton>
       </NuxtLink>
     </UiCard>

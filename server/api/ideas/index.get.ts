@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     id: schema.thesisIdeas.id,
     studentId: schema.thesisIdeas.studentId,
     studentName: schema.users.name,
-    studentNim: schema.users.identityNumber,
+    studentIdNumber: schema.users.identityNumber,
     concentrationId: schema.users.concentrationId,
     title: schema.thesisIdeas.title,
     description: schema.thesisIdeas.description,
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     createdAt: schema.thesisIdeas.createdAt,
   }
 
-  if (user.role === 'MAHASISWA') {
+  if (user.role === 'STUDENT') {
     const items = await db
       .select(baseSelect)
       .from(schema.thesisIdeas)
@@ -39,12 +39,12 @@ export default defineEventHandler(async (event) => {
     return { items }
   }
 
-  if (user.isKaprodi && user.kaprodiConcentrationIds.length > 0) {
+  if (user.isProgramHead && user.headedConcentrationIds.length > 0) {
     const items = await db
       .select(baseSelect)
       .from(schema.thesisIdeas)
       .innerJoin(schema.users, eq(schema.thesisIdeas.studentId, schema.users.id))
-      .where(inArray(schema.users.concentrationId, user.kaprodiConcentrationIds))
+      .where(inArray(schema.users.concentrationId, user.headedConcentrationIds))
       .orderBy(desc(schema.thesisIdeas.createdAt))
     return { items }
   }

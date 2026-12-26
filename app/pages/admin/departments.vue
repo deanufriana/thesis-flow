@@ -42,7 +42,7 @@ async function assignHead(concentrationId: string, headLecturerId: string) {
     method: 'PATCH',
     body: { headLecturerId: headLecturerId || null },
   })
-  statusMsg.value = 'Head of Program (Kaprodi) updated.'
+  statusMsg.value = 'Program Head updated.'
   await refreshConcs()
 }
 </script>
@@ -51,7 +51,7 @@ async function assignHead(concentrationId: string, headLecturerId: string) {
   <div class="space-y-6">
     <div>
       <h1 class="text-2xl font-bold tracking-tight">Departments & Concentrations</h1>
-      <p class="text-sm text-muted-foreground">Configure academic structure and assign Program Heads (Kaprodi).</p>
+      <p class="text-sm text-muted-foreground">Configure academic structure and assign Program Heads (Program Head).</p>
     </div>
 
     <div v-if="statusMsg" class="rounded-md bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
@@ -95,14 +95,14 @@ async function assignHead(concentrationId: string, headLecturerId: string) {
     </div>
 
     <UiCard class="overflow-x-auto">
-      <div class="border-b px-5 py-3 font-semibold">Concentrations & Head of Program (Kaprodi)</div>
+      <div class="border-b px-5 py-3 font-semibold">Concentrations & Program Head</div>
       <table class="w-full text-sm">
         <thead class="border-b bg-muted/50 text-left text-xs uppercase text-muted-foreground">
           <tr>
             <th class="px-4 py-3">Code</th>
             <th class="px-4 py-3">Concentration</th>
             <th class="px-4 py-3">Department</th>
-            <th class="px-4 py-3">Head of Program (Kaprodi)</th>
+            <th class="px-4 py-3">Program Head</th>
           </tr>
         </thead>
         <tbody class="divide-y">

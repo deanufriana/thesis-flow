@@ -81,7 +81,7 @@ async function submitGrade() {
           <UiStatusBadge :status="detail.thesis.stage" />
         </div>
         <p class="text-sm text-muted-foreground">
-          {{ detail.thesis.studentName }} ({{ detail.thesis.studentNim }}) • {{ detail.thesis.concentrationName }}
+          {{ detail.thesis.studentName }} ({{ detail.thesis.studentIdNumber }}) • {{ detail.thesis.concentrationName }}
         </p>
       </div>
       <a :href="`/api/theses/${thesisId}/guidance-card.pdf`" target="_blank">
@@ -90,6 +90,10 @@ async function submitGrade() {
         </UiButton>
       </a>
     </div>
+
+    <UiCard class="p-5">
+      <ThesisStepper :stage="detail.thesis.stage" />
+    </UiCard>
 
     <div v-if="actionMsg" class="rounded-md bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">{{ actionMsg }}</div>
     <div v-if="actionErr" class="rounded-md bg-destructive/10 px-4 py-2.5 text-sm text-destructive">{{ actionErr }}</div>
@@ -115,8 +119,8 @@ async function submitGrade() {
         </div>
       </UiCard>
 
-      <UiCard v-if="user?.isKaprodi || user?.role === 'ADMIN'" class="p-5 space-y-3">
-        <h2 class="font-semibold">Final Grade (Kaprodi / Admin)</h2>
+      <UiCard v-if="user?.isProgramHead || user?.role === 'ADMIN'" class="p-5 space-y-3">
+        <h2 class="font-semibold">Final Grade (Program Head / Admin)</h2>
         <p class="text-xs text-muted-foreground">
           Submitting the final score marks the thesis COMPLETED and promotes the student to ALUMNI.
         </p>

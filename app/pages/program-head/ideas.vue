@@ -6,7 +6,7 @@ const [{ data: ideas, refresh }, { data: lecturers }] = await Promise.all([
     items: Array<{
       id: string
       studentName: string
-      studentNim: string
+      studentIdNumber: string
       title: string
       description: string
       status: string
@@ -70,7 +70,7 @@ async function review(ideaId: string, decision: 'APPROVED' | 'REJECTED' | 'REVIS
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 class="font-semibold">{{ idea.title }}</h3>
-          <p class="text-xs text-muted-foreground">{{ idea.studentName }} ({{ idea.studentNim }})</p>
+          <p class="text-xs text-muted-foreground">{{ idea.studentName }} ({{ idea.studentIdNumber }})</p>
         </div>
         <UiStatusBadge :status="idea.status" />
       </div>

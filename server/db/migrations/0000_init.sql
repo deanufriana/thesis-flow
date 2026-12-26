@@ -3,11 +3,11 @@ CREATE TYPE "public"."approval_status" AS ENUM('PENDING', 'REVISION', 'APPROVED'
 CREATE TYPE "public"."document_type" AS ENUM('PROPOSAL', 'THESIS_DRAFT', 'THESIS_FINAL', 'REVISION', 'ATTACHMENT');--> statement-breakpoint
 CREATE TYPE "public"."idea_status" AS ENUM('PENDING', 'REVISION', 'APPROVED', 'REJECTED');--> statement-breakpoint
 CREATE TYPE "public"."schedule_status" AS ENUM('SCHEDULED', 'COMPLETED', 'CANCELLED');--> statement-breakpoint
-CREATE TYPE "public"."schedule_type" AS ENUM('SEMINAR_PROPOSAL', 'SIDANG_SKRIPSI', 'GENERAL');--> statement-breakpoint
+CREATE TYPE "public"."schedule_type" AS ENUM('PROPOSAL_SEMINAR', 'THESIS_DEFENSE', 'GENERAL');--> statement-breakpoint
 CREATE TYPE "public"."student_stage" AS ENUM('REGISTERED', 'THESIS', 'ALUMNI');--> statement-breakpoint
 CREATE TYPE "public"."thesis_stage" AS ENUM('PROPOSAL', 'SEMINAR', 'RESEARCH', 'DEFENSE', 'REVISION', 'COMPLETED');--> statement-breakpoint
 CREATE TYPE "public"."token_purpose" AS ENUM('INVITE', 'RESET_PASSWORD');--> statement-breakpoint
-CREATE TYPE "public"."user_role" AS ENUM('ADMIN', 'DOSEN', 'MAHASISWA');--> statement-breakpoint
+CREATE TYPE "public"."user_role" AS ENUM('ADMIN', 'LECTURER', 'STUDENT');--> statement-breakpoint
 CREATE TABLE "concentrations" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"department_id" uuid NOT NULL,

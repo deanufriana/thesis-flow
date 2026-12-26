@@ -42,24 +42,24 @@ const navItems = computed<NavItem[]>(() => {
       { label: 'Settings', to: '/admin/settings', icon: Settings },
     ]
   }
-  if (u.role === 'MAHASISWA') {
+  if (u.role === 'STUDENT') {
     return [
-      { label: 'Dashboard', to: '/mahasiswa', icon: LayoutDashboard },
-      { label: 'Thesis Ideas', to: '/mahasiswa/ideas', icon: Lightbulb },
-      { label: 'My Thesis', to: '/mahasiswa/thesis', icon: FileText },
+      { label: 'Dashboard', to: '/student', icon: LayoutDashboard },
+      { label: 'Thesis Ideas', to: '/student/ideas', icon: Lightbulb },
+      { label: 'My Thesis', to: '/student/thesis', icon: FileText },
       { label: 'Notifications', to: '/notifications', icon: Bell },
     ]
   }
-  // Lecturers (with extra Kaprodi items when applicable)
+  // Lecturers (with extra Program Head items when applicable)
   const items: NavItem[] = [
-    { label: 'Dashboard', to: u.isKaprodi ? '/kaprodi' : '/dosen', icon: LayoutDashboard },
-    { label: 'Supervised Theses', to: '/dosen/theses', icon: BookOpen },
+    { label: 'Dashboard', to: u.isProgramHead ? '/program-head' : '/lecturer', icon: LayoutDashboard },
+    { label: 'Supervised Theses', to: '/lecturer/theses', icon: BookOpen },
   ]
-  if (u.isKaprodi) {
+  if (u.isProgramHead) {
     items.push(
-      { label: 'Idea Reviews', to: '/kaprodi/ideas', icon: Lightbulb },
-      { label: 'Schedules', to: '/kaprodi/schedules', icon: Calendar },
-      { label: 'Alumni Archive', to: '/kaprodi/archive', icon: GraduationCap },
+      { label: 'Idea Reviews', to: '/program-head/ideas', icon: Lightbulb },
+      { label: 'Schedules', to: '/program-head/schedules', icon: Calendar },
+      { label: 'Alumni Archive', to: '/program-head/archive', icon: GraduationCap },
     )
   }
   items.push({ label: 'Notifications', to: '/notifications', icon: Bell })
@@ -101,7 +101,7 @@ const navItems = computed<NavItem[]>(() => {
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium">{{ user.name }}</p>
             <p class="truncate text-xs text-muted-foreground">
-              {{ user.isKaprodi ? 'Head of Program' : user.role }}
+              {{ user.isProgramHead ? 'Head of Program' : user.role }}
             </p>
           </div>
         </div>
@@ -159,20 +159,32 @@ const navItems = computed<NavItem[]>(() => {
           </span>
         </div>
 
-        <NuxtLink
-          v-if="user"
-          to="/notifications"
-          class="relative inline-flex h-9 w-9 items-center justify-center rounded-md border bg-background hover:bg-accent"
-          title="Notifications"
-        >
-          <Bell class="h-4 w-4" />
-          <span
-            v-if="notifData && notifData.unreadCount > 0"
-            class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-md border bg-background hover:bg-accent"
+            :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            @click="toggleTheme"
           >
-            {{ notifData.unreadCount }}
-          </span>
-        </NuxtLink>
+            <Sun v-if="isDark" class="h-4 w-4" />
+            <Moon v-else class="h-4 w-4" />
+          </button>
+
+          <NuxtLink
+            v-if="user"
+            to="/notifications"
+            class="relative inline-flex h-9 w-9 items-center justify-center rounded-md border bg-background hover:bg-accent"
+            title="Notifications"
+          >
+            <Bell class="h-4 w-4" />
+            <span
+              v-if="notifData && notifData.unreadCount > 0"
+              class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+            >
+              {{ notifData.unreadCount }}
+            </span>
+          </NuxtLink>
+        </div>
       </header>
 
       <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">

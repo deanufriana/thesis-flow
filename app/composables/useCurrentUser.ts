@@ -18,9 +18,9 @@ export function useCurrentUser() {
   const homePath = computed(() => {
     if (!user.value) return '/login'
     if (user.value.role === 'ADMIN') return '/admin'
-    if (user.value.isKaprodi) return '/kaprodi'
-    if (user.value.role === 'DOSEN') return '/dosen'
-    return '/mahasiswa'
+    if (user.value.isProgramHead) return '/program-head'
+    if (user.value.role === 'LECTURER') return '/lecturer'
+    return '/student'
   })
 
   return { user, refresh, logout, homePath }

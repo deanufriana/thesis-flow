@@ -33,14 +33,14 @@ export async function getFreshAuthUser(event: H3Event): Promise<AuthUserProfile 
 
   if (!user) return null
 
-  // Compute dynamic Kaprodi status directly from DB (never trust stale cookie)
-  let kaprodiConcentrationIds: string[] = []
-  if (user.role === 'DOSEN') {
+  // Compute dynamic Program Head status directly from DB (never trust stale cookie)
+  let headedConcentrationIds: string[] = []
+  if (user.role === 'LECTURER') {
     const headed = await db
       .select({ id: schema.concentrations.id })
       .from(schema.concentrations)
       .where(eq(schema.concentrations.headLecturerId, user.id))
-    kaprodiConcentrationIds = headed.map((c) => c.id)
+    headedConcentrationIds = headed.map((c) => c.id)
   }
 
   return {
@@ -53,12 +53,12 @@ export async function getFreshAuthUser(event: H3Event): Promise<AuthUserProfile 
     role: user.role,
     accountStatus: user.accountStatus,
     studentStage: user.studentStage,
-    isKaprodi: kaprodiConcentrationIds.length > 0,
+    isProgramHead: headedConcentrationIds.length > 0,
     departmentId: user.departmentId,
     departmentName: user.departmentName,
     concentrationId: user.concentrationId,
     concentrationName: user.concentrationName,
-    kaprodiConcentrationIds,
+    headedConcentrationIds,
   }
 }
 
@@ -87,12 +87,12 @@ export async function requireRole(event: H3Event, allowedRoles: UserRole[]): Pro
   return user
 }
 
-export async function requireKaprodi(event: H3Event): Promise<AuthUserProfile> {
+export async function requireProgramHead(event: H3Event): Promise<AuthUserProfile> {
   const user = await requireAuth(event)
-  if (user.role !== 'ADMIN' && !user.isKaprodi) {
+  if (user.role !== 'ADMIN' && !user.isProgramHead) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Head of Program (Kaprodi) permission required',
+      statusMessage: 'Program Head permission required',
     })
   }
   return user
@@ -123,9 +123,9 @@ export async function requireThesisAccess(event: H3Event, thesisId: string) {
   if (thesis.studentId === user.id) return { user, thesis, isSupervisor: false }
 
   if (
-    user.isKaprodi &&
+    user.isProgramHead &&
     thesis.studentConcentrationId &&
-    user.kaprodiConcentrationIds.includes(thesis.studentConcentrationId)
+    user.headedConcentrationIds.includes(thesis.studentConcentrationId)
   ) {
     return { user, thesis, isSupervisor: false }
   }

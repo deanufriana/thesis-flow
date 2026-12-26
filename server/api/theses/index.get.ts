@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     id: schema.theses.id,
     studentId: schema.theses.studentId,
     studentName: schema.users.name,
-    studentNim: schema.users.identityNumber,
+    studentIdNumber: schema.users.identityNumber,
     concentrationId: schema.users.concentrationId,
     title: schema.theses.title,
     abstract: schema.theses.abstract,
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
 
   let items: Array<(typeof baseSelect extends Record<string, any> ? any : never)> = []
 
-  if (user.role === 'MAHASISWA') {
+  if (user.role === 'STUDENT') {
     items = await db
       .select(baseSelect)
       .from(schema.theses)
@@ -38,12 +38,12 @@ export default defineEventHandler(async (event) => {
       .from(schema.theses)
       .innerJoin(schema.users, eq(schema.theses.studentId, schema.users.id))
       .orderBy(desc(schema.theses.createdAt))
-  } else if (user.isKaprodi && query.scope === 'program' && user.kaprodiConcentrationIds.length > 0) {
+  } else if (user.isProgramHead && query.scope === 'program' && user.headedConcentrationIds.length > 0) {
     items = await db
       .select(baseSelect)
       .from(schema.theses)
       .innerJoin(schema.users, eq(schema.theses.studentId, schema.users.id))
-      .where(inArray(schema.users.concentrationId, user.kaprodiConcentrationIds))
+      .where(inArray(schema.users.concentrationId, user.headedConcentrationIds))
       .orderBy(desc(schema.theses.createdAt))
   } else {
     // Lecturers see theses they supervise

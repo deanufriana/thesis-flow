@@ -6,7 +6,7 @@ import { requireRole } from '../../../utils/rbac'
 import { createNotification } from '../../../utils/notifications'
 
 export default defineEventHandler(async (event) => {
-  const lecturer = await requireRole(event, ['DOSEN'])
+  const lecturer = await requireRole(event, ['LECTURER'])
   const thesisId = getRouterParam(event, 'id')
   if (!thesisId) throw createError({ statusCode: 400, statusMessage: 'Missing thesis ID' })
 
@@ -96,7 +96,7 @@ export default defineEventHandler(async (event) => {
         message:
           input.note ||
           `${lecturer.name} marked your ${input.phase.toLowerCase()} as ${input.status.toLowerCase()}.`,
-        actionUrl: '/mahasiswa/thesis',
+        actionUrl: '/student/thesis',
       },
       tx,
     )

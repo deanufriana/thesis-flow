@@ -1,11 +1,11 @@
-export type UserRole = 'ADMIN' | 'DOSEN' | 'MAHASISWA'
+export type UserRole = 'ADMIN' | 'LECTURER' | 'STUDENT'
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED'
 export type StudentStage = 'REGISTERED' | 'THESIS' | 'ALUMNI'
 export type IdeaStatus = 'PENDING' | 'REVISION' | 'APPROVED' | 'REJECTED'
 export type ThesisStage = 'PROPOSAL' | 'SEMINAR' | 'RESEARCH' | 'DEFENSE' | 'REVISION' | 'COMPLETED'
 export type ApprovalStatus = 'PENDING' | 'REVISION' | 'APPROVED'
 export type DocumentType = 'PROPOSAL' | 'THESIS_DRAFT' | 'THESIS_FINAL' | 'REVISION' | 'ATTACHMENT'
-export type ScheduleType = 'SEMINAR_PROPOSAL' | 'SIDANG_SKRIPSI' | 'GENERAL'
+export type ScheduleType = 'PROPOSAL_SEMINAR' | 'THESIS_DEFENSE' | 'GENERAL'
 export type ScheduleStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
 
 export interface SessionUser {
@@ -23,12 +23,12 @@ export interface AuthUserProfile {
   role: UserRole
   accountStatus: AccountStatus
   studentStage: StudentStage | null
-  isKaprodi: boolean
+  isProgramHead: boolean
   departmentId: string | null
   departmentName: string | null
   concentrationId: string | null
   concentrationName: string | null
-  kaprodiConcentrationIds: string[]
+  headedConcentrationIds: string[]
 }
 
 export interface InstitutionSettings {

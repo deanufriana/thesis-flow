@@ -89,7 +89,7 @@ async function seed() {
     })
     .onConflictDoNothing({ target: schema.users.identityNumber })
 
-  // 5. Sample lecturers (first one becomes Head of Software Engineering / Kaprodi)
+  // 5. Sample lecturers (first one becomes Head of Software Engineering / Program Head)
   const sampleUsers = [
     {
       identityNumber: 'LEC-001',
@@ -97,7 +97,7 @@ async function seed() {
       email: 'elena.rostova@thesisflow.local',
       phone: '+62 811 1000 001',
       passwordHash: hashPassword('Lecturer123!'),
-      role: 'DOSEN' as const,
+      role: 'LECTURER' as const,
       accountStatus: 'ACTIVE' as const,
       departmentId: csDept.id,
       concentrationId: seConc.id,
@@ -108,7 +108,7 @@ async function seed() {
       email: 'marcus.vance@thesisflow.local',
       phone: '+62 811 1000 002',
       passwordHash: hashPassword('Lecturer123!'),
-      role: 'DOSEN' as const,
+      role: 'LECTURER' as const,
       accountStatus: 'ACTIVE' as const,
       departmentId: csDept.id,
       concentrationId: seConc.id,
@@ -119,7 +119,7 @@ async function seed() {
       email: 'alya.pratama@thesisflow.local',
       phone: '+62 812 2000 001',
       passwordHash: hashPassword('Student123!'),
-      role: 'MAHASISWA' as const,
+      role: 'STUDENT' as const,
       accountStatus: 'ACTIVE' as const,
       studentStage: 'REGISTERED' as const,
       departmentId: csDept.id,
@@ -134,22 +134,22 @@ async function seed() {
       .onConflictDoNothing({ target: schema.users.identityNumber })
   }
 
-  // Link Kaprodi (head of Software Engineering)
-  const [kaprodi] = await db
+  // Link Program Head (head of Software Engineering)
+  const [programHead] = await db
     .select()
     .from(schema.users)
     .where(eq(schema.users.identityNumber, 'LEC-001'))
-  if (kaprodi && !seConc.headLecturerId) {
+  if (programHead && !seConc.headLecturerId) {
     await db
       .update(schema.concentrations)
-      .set({ headLecturerId: kaprodi.id })
+      .set({ headLecturerId: programHead.id })
       .where(eq(schema.concentrations.id, seConc.id))
   }
 
   console.log('Seed complete!')
   console.log('---------------------------------------')
   console.log(`Admin    : ${adminUsername} / ${adminPassword}`)
-  console.log(`Kaprodi  : LEC-001 / Lecturer123!`)
+  console.log(`Program Head  : LEC-001 / Lecturer123!`)
   console.log(`Lecturer : LEC-002 / Lecturer123!`)
   console.log(`Student  : STU-2026-001 / Student123!`)
   console.log('---------------------------------------')
