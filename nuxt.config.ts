@@ -10,6 +10,10 @@ export default defineNuxtConfig({
     'nuxt-auth-utils',
   ],
 
+  auth: {
+    serverUtilsOnly: true,
+  },
+
   css: ['~/assets/css/main.css'],
 
   app: {

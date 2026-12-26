@@ -127,7 +127,6 @@ function openSubmissionForm(idea: { id: string; title: string; description: stri
           <UiButton type="submit" :disabled="submitting">
             {{ submitting ? 'Submitting...' : 'Submit for Review' }}
           </UiButton>
-          <UiButton variant="ghost" type="button" @click="showForm = false">Cancel</UiButton>
         </div>
       </form>
     </section>

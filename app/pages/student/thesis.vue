@@ -111,9 +111,9 @@ function downloadDocument(doc: any) {
     <!-- Main Column -->
     <div class="lg:col-span-8 space-y-8 min-w-0">
       <header class="space-y-3">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <UiStatusBadge :status="detail.thesis.stage" />
-          <span aria-hidden="true">·</span>
+          <span class="hidden sm:inline" aria-hidden="true">·</span>
           <span>{{ detail.thesis.departmentName }} / {{ detail.thesis.concentrationName }}</span>
         </div>
         <h1

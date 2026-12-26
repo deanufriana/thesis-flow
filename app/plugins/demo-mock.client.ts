@@ -338,12 +338,6 @@ export default defineNuxtPlugin(() => {
         ? JSON.parse(init.body)
         : null
 
-    // Prevent nuxt-auth-utils 404 console error on static hosting
-    if (path === '/api/_auth/session') {
-      const u = getActiveUser()
-      return jsonResponse(u ? { user: { id: u.id, role: u.role } } : {})
-    }
-
     // Auth
     if (path === '/api/auth/me') return jsonResponse({ user: getActiveUser() })
     if (path === '/api/auth/login' && method === 'POST') {
