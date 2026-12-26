@@ -1,38 +1,69 @@
 <script setup lang="ts">
 const { status } = defineProps<{ status: string }>()
 
-const styleMap: Record<string, string> = {
-  ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  APPROVED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  COMPLETED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  ALUMNI: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  PENDING: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-  REGISTERED: 'bg-slate-100 text-slate-700 ring-slate-500/20',
-  REVISION: 'bg-orange-50 text-orange-700 ring-orange-600/20',
-  REJECTED: 'bg-red-50 text-red-700 ring-red-600/20',
-  SUSPENDED: 'bg-red-50 text-red-700 ring-red-600/20',
-  CANCELLED: 'bg-red-50 text-red-700 ring-red-600/20',
-  PROPOSAL: 'bg-blue-50 text-blue-700 ring-blue-600/20',
-  RESEARCH: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-  SEMINAR: 'bg-violet-50 text-violet-700 ring-violet-600/20',
-  DEFENSE: 'bg-purple-50 text-purple-700 ring-purple-600/20',
-  THESIS: 'bg-blue-50 text-blue-700 ring-blue-600/20',
-  SCHEDULED: 'bg-sky-50 text-sky-700 ring-sky-600/20',
+interface Tone {
+  dot: string
+  pill: string
 }
 
+const tones: Record<string, Tone> = {
+  forest: {
+    dot: 'bg-[#1F5C3F] dark:bg-emerald-400',
+    pill: 'bg-[#EEF6F1] text-[#1F5C3F] border-[#D1E7DA] dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900',
+  },
+  ochre: {
+    dot: 'bg-[#8A5A12] dark:bg-amber-400',
+    pill: 'bg-[#FBF5E8] text-[#8A5A12] border-[#EEDFB9] dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900',
+  },
+  terracotta: {
+    dot: 'bg-[#9A3F1A] dark:bg-orange-400',
+    pill: 'bg-[#FDF1EB] text-[#9A3F1A] border-[#F0D1C2] dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-900',
+  },
+  burgundy: {
+    dot: 'bg-[#8F2323] dark:bg-red-400',
+    pill: 'bg-[#FBEEEE] text-[#8F2323] border-[#EBCACA] dark:bg-red-950/40 dark:text-red-300 dark:border-red-900',
+  },
+  oxford: {
+    dot: 'bg-[#1B365D] dark:bg-[#7FA3D4]',
+    pill: 'bg-[#F0F4F8] text-[#1B365D] border-[#D5DFE9] dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-700',
+  },
+  neutral: {
+    dot: 'bg-zinc-500',
+    pill: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
+  },
+}
+
+const statusTone: Record<string, string> = {
+  ACTIVE: 'forest',
+  APPROVED: 'forest',
+  COMPLETED: 'forest',
+  ALUMNI: 'forest',
+  PENDING: 'ochre',
+  SCHEDULED: 'ochre',
+  REVISION: 'terracotta',
+  REJECTED: 'burgundy',
+  SUSPENDED: 'burgundy',
+  CANCELLED: 'burgundy',
+  PROPOSAL: 'oxford',
+  RESEARCH: 'oxford',
+  SEMINAR: 'oxford',
+  DEFENSE: 'oxford',
+  THESIS: 'oxford',
+  PROPOSAL_SEMINAR: 'oxford',
+  THESIS_DEFENSE: 'oxford',
+  REGISTERED: 'neutral',
+}
+
+const tone = computed(() => tones[statusTone[status] || 'neutral']!)
 const label = computed(() => status.replace(/_/g, ' '))
-const badgeClass = computed(
-  () =>
-    styleMap[status] ||
-    'bg-slate-100 text-slate-700 ring-slate-500/20',
-)
 </script>
 
 <template>
   <span
-    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset capitalize"
-    :class="badgeClass"
+    class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium capitalize leading-4 whitespace-nowrap"
+    :class="tone.pill"
   >
+    <span class="h-1.5 w-1.5 rounded-full shrink-0" :class="tone.dot" />
     {{ label.toLowerCase() }}
   </span>
 </template>

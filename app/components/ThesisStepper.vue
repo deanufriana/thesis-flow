@@ -4,11 +4,11 @@ import { Check } from 'lucide-vue-next'
 const { stage } = defineProps<{ stage: string }>()
 
 const steps = [
-  { key: 'IDEA', label: 'Idea Approved' },
-  { key: 'PROPOSAL', label: 'Proposal' },
-  { key: 'RESEARCH', label: 'Research' },
-  { key: 'DEFENSE', label: 'Defense' },
-  { key: 'COMPLETED', label: 'Completed' },
+  { key: 'IDEA', label: '01  Idea' },
+  { key: 'PROPOSAL', label: '02  Proposal' },
+  { key: 'RESEARCH', label: '03  Research' },
+  { key: 'DEFENSE', label: '04  Defense' },
+  { key: 'COMPLETED', label: '05  Completed' },
 ]
 
 const stageOrder: Record<string, number> = {
@@ -25,38 +25,25 @@ const currentIndex = computed(() => stageOrder[stage] ?? 1)
 </script>
 
 <template>
-  <div class="w-full overflow-x-auto pb-1">
-    <ol class="flex min-w-[460px] items-center justify-between">
-      <li
-        v-for="(step, idx) in steps"
-        :key="step.key"
-        class="relative flex flex-1 flex-col items-center text-center"
-      >
-        <div
-          v-if="idx < steps.length - 1"
-          class="absolute left-1/2 top-4 h-0.5 w-full -translate-y-1/2 transition-colors"
-          :class="idx < currentIndex ? 'bg-primary' : 'bg-border'"
-        />
-        <div
-          class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors"
-          :class="[
-            idx < currentIndex
-              ? 'border-primary bg-primary text-primary-foreground'
-              : idx === currentIndex
-                ? 'border-primary bg-background text-primary ring-4 ring-primary/15'
-                : 'border-border bg-background text-muted-foreground',
-          ]"
-        >
-          <Check v-if="idx < currentIndex" class="h-4 w-4" />
-          <span v-else>{{ idx + 1 }}</span>
-        </div>
-        <span
-          class="mt-2 text-xs font-medium whitespace-nowrap"
-          :class="idx <= currentIndex ? 'text-foreground' : 'text-muted-foreground'"
-        >
-          {{ step.label }}
-        </span>
-      </li>
-    </ol>
-  </div>
+  <ol class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b pb-3 text-xs">
+    <li
+      v-for="(step, idx) in steps"
+      :key="step.key"
+      class="flex items-center gap-1.5"
+      :class="[
+        idx < currentIndex
+          ? 'text-foreground font-medium'
+          : idx === currentIndex
+            ? 'text-primary font-semibold'
+            : 'text-muted-foreground',
+      ]"
+    >
+      <Check v-if="idx < currentIndex" class="h-3.5 w-3.5 text-[#1F5C3F] dark:text-emerald-400" />
+      <span
+        v-else-if="idx === currentIndex"
+        class="h-1.5 w-1.5 rounded-full bg-primary"
+      />
+      <span class="tabular-nums">{{ step.label }}</span>
+    </li>
+  </ol>
 </template>

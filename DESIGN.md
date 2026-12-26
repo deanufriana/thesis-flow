@@ -33,12 +33,12 @@ Warm paper neutrals + **Oxford Slate** primary (dignified, legible, works cleanl
 
 | Token | Hex | HSL | Usage |
 | --- | --- | --- | --- |
-| `--background` | `#FAF9F7` | `40 20% 97%` | Page canvas (warm off-white paper) |
+| `--background` | `#FFFFFF` | `0 0% 100%` | Page canvas (pure crisp white) |
 | `--surface` | `#FFFFFF` | `0 0% 100%` | Tables, inputs, sidebar, active panels |
-| `--surface-subtle` | `#F3F1ED` | `40 16% 94%` | Table headers, hover rows, subtle callouts |
-| `--border` | `#E4E0D8` | `40 15% 87%` | Hairline dividers & input borders |
-| `--foreground` | `#1C1B18` | `45 8% 10%` | Primary ink text |
-| `--muted-foreground` | `#635F56` | `42 7% 36%` | Secondary labels, timestamps, captions |
+| `--surface-subtle` | `#F7F7F8` | `240 5% 97%` | Table headers, hover rows, subtle callouts |
+| `--border` | `#E5E7EB` | `220 13% 91%` | Hairline dividers & input borders |
+| `--foreground` | `#18181B` | `240 6% 10%` | Primary ink text |
+| `--muted-foreground` | `#52525B` | `240 4% 46%` | Secondary labels, timestamps, captions |
 | `--primary` | `#1B365D` | `215 55% 24%` | Oxford Navy — primary buttons, active nav marker, links |
 | `--primary-foreground` | `#FFFFFF` | `0 0% 100%` | Text on primary buttons |
 

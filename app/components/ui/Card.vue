@@ -5,7 +5,7 @@ const { class: className = '' } = defineProps<{ class?: string }>()
 </script>
 
 <template>
-  <div :class="cn('rounded-xl border bg-card text-card-foreground shadow-sm', className)">
+  <div :class="cn('rounded-lg border bg-card text-card-foreground', className)">
     <slot />
   </div>
 </template>

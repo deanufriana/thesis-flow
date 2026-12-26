@@ -19,61 +19,65 @@ const { data, error } = await useFetch<{
 
 <template>
   <UiCard class="p-6">
-    <div v-if="error" class="text-center py-4 space-y-3">
-      <ShieldAlert class="mx-auto h-10 w-10 text-destructive" />
-      <h1 class="text-lg font-semibold">Invalid Verification Code</h1>
-      <p class="text-sm text-muted-foreground">
+    <div v-if="error" class="py-4 text-center space-y-2.5">
+      <ShieldAlert class="mx-auto h-8 w-8 text-[#8F2323]" />
+      <h1 class="font-serif text-lg font-semibold">Invalid Verification Code</h1>
+      <p class="text-xs text-muted-foreground leading-relaxed">
         This guidance card QR code could not be verified. Please contact the academic office.
       </p>
     </div>
 
-    <div v-else-if="data" class="space-y-4">
-      <div class="flex items-center gap-2.5 text-emerald-700">
-        <CheckCircle2 class="h-6 w-6 shrink-0" />
+    <div v-else-if="data" class="space-y-5">
+      <div class="flex items-start gap-2.5 border-b pb-4">
+        <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-[#1F5C3F]" />
         <div>
-          <h1 class="font-semibold leading-tight">Verified Guidance Card</h1>
+          <h1 class="font-serif text-lg font-semibold leading-tight">Verified Guidance Card</h1>
           <p class="text-xs text-muted-foreground">{{ data.institution.name }}</p>
         </div>
       </div>
 
-      <div class="rounded-lg border bg-muted/40 p-3.5 text-sm space-y-2">
+      <dl class="space-y-3 text-sm">
         <div>
-          <span class="text-xs text-muted-foreground block">Student</span>
-          <span class="font-medium">{{ data.student.name }} ({{ data.student.identityNumber }})</span>
+          <dt class="text-xs text-muted-foreground">Thesis Title</dt>
+          <dd class="mt-0.5 font-serif text-base font-medium leading-snug">{{ data.thesis.title }}</dd>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <dt class="text-muted-foreground">Student</dt>
+            <dd class="mt-0.5 font-medium">{{ data.student.name }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Student ID</dt>
+            <dd class="mt-0.5 font-mono tabular-nums">{{ data.student.identityNumber }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Program</dt>
+            <dd class="mt-0.5">{{ data.student.concentration || data.student.department }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Guidance Entries</dt>
+            <dd class="mt-0.5 font-medium tabular-nums">{{ data.verifiedGuidanceCount }} verified</dd>
+          </div>
         </div>
         <div>
-          <span class="text-xs text-muted-foreground block">Program</span>
-          <span>{{ data.student.department }} — {{ data.student.concentration }}</span>
-        </div>
-        <div>
-          <span class="text-xs text-muted-foreground block">Thesis Title</span>
-          <span class="font-medium">{{ data.thesis.title }}</span>
-        </div>
-        <div class="flex items-center justify-between pt-1">
           <UiStatusBadge :status="data.thesis.stage" />
-          <span class="text-xs text-muted-foreground">
-            {{ data.verifiedGuidanceCount }} verified guidance entries
-          </span>
         </div>
-      </div>
+      </dl>
 
-      <div class="space-y-1.5">
-        <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide">Advisors</p>
+      <div class="border-t pt-4 space-y-2">
+        <p class="text-xs text-muted-foreground">Advisors</p>
         <div
           v-for="s in data.supervisors"
           :key="s.position"
-          class="flex items-center justify-between rounded-md border px-3 py-2 text-xs"
+          class="flex items-center justify-between border-b pb-2 last:border-b-0 last:pb-0 text-xs"
         >
           <span class="font-medium">{{ s.position }}. {{ s.name }}</span>
-          <div class="flex gap-1.5">
-            <UiStatusBadge :status="s.proposalStatus" />
-            <UiStatusBadge :status="s.thesisStatus" />
-          </div>
+          <UiStatusBadge :status="s.proposalStatus" />
         </div>
       </div>
 
-      <p class="text-[11px] text-center text-muted-foreground">
-        Token: <code class="font-mono">{{ data.thesis.qrToken }}</code>
+      <p class="border-t pt-3 text-[11px] text-center text-muted-foreground font-mono break-all">
+        {{ data.thesis.qrToken }}
       </p>
     </div>
   </UiCard>

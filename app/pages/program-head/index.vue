@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Calendar, GraduationCap, Lightbulb } from 'lucide-vue-next'
+import { ArrowRight } from 'lucide-vue-next'
 import { useCurrentUser } from '~/composables/useCurrentUser'
 
 definePageMeta({ middleware: 'auth' })
@@ -11,52 +11,60 @@ const [{ data: ideas }, { data: theses }, { data: schedules }] = await Promise.a
   useFetch<{ items: any[] }>('/api/schedules'),
 ])
 
-const pendingIdeas = computed(() => (ideas.value?.items || []).filter((i) => i.status === 'PENDING').length)
+const pendingIdeas = computed(() => (ideas.value?.items || []).filter((i) => i.status === 'PENDING'))
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold tracking-tight">Program Head</h1>
-      <p class="text-sm text-muted-foreground">Welcome, {{ user?.name }} • Oversee ideas, advisors, and schedules.</p>
+  <div class="max-w-4xl space-y-8">
+    <div class="border-b pb-5">
+      <p class="text-xs text-muted-foreground">Program Head</p>
+      <h1 class="mt-1 font-serif text-2xl font-semibold tracking-tight">{{ user?.name }}</h1>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-      <UiCard class="p-5">
-        <Lightbulb class="h-5 w-5 text-amber-500" />
-        <p class="mt-3 text-sm text-muted-foreground">Pending Ideas</p>
-        <p class="text-2xl font-bold">{{ pendingIdeas }}</p>
-      </UiCard>
-      <UiCard class="p-5">
-        <GraduationCap class="h-5 w-5 text-primary" />
-        <p class="mt-3 text-sm text-muted-foreground">Program Theses</p>
-        <p class="text-2xl font-bold">{{ theses?.items?.length ?? 0 }}</p>
-      </UiCard>
-      <UiCard class="p-5">
-        <Calendar class="h-5 w-5 text-primary" />
-        <p class="mt-3 text-sm text-muted-foreground">Schedules</p>
-        <p class="text-2xl font-bold">{{ schedules?.items?.length ?? 0 }}</p>
-      </UiCard>
-    </div>
+    <dl class="grid grid-cols-3 divide-x border-b pb-6 text-sm">
+      <div class="pr-4">
+        <dt class="text-xs text-muted-foreground">Pending Ideas</dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums">{{ pendingIdeas.length }}</dd>
+      </div>
+      <div class="px-4">
+        <dt class="text-xs text-muted-foreground">Program Theses</dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums">{{ theses?.items?.length ?? 0 }}</dd>
+      </div>
+      <div class="pl-4">
+        <dt class="text-xs text-muted-foreground">Schedules</dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums">{{ schedules?.items?.length ?? 0 }}</dd>
+      </div>
+    </dl>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-      <NuxtLink to="/program-head/ideas">
-        <UiCard class="p-5 hover:border-primary/50 transition">
-          <h3 class="font-semibold flex items-center justify-between">Review Ideas <ArrowRight class="h-4 w-4" /></h3>
-          <p class="mt-1 text-sm text-muted-foreground">Approve topics and assign Primary & Co-Advisors.</p>
-        </UiCard>
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold">Needs your review</h2>
+        <NuxtLink to="/program-head/ideas" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+          Review queue <ArrowRight class="h-3 w-3" />
+        </NuxtLink>
+      </div>
+      <div v-if="!pendingIdeas.length" class="border-t py-6 text-sm text-muted-foreground">
+        No pending thesis ideas awaiting review.
+      </div>
+      <ul v-else class="divide-y border-t border-b">
+        <li v-for="idea in pendingIdeas" :key="idea.id" class="flex items-center justify-between gap-4 py-3.5">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium">{{ idea.title }}</p>
+            <p class="text-xs text-muted-foreground mt-0.5">{{ idea.studentName }} · {{ idea.studentIdNumber }}</p>
+          </div>
+          <NuxtLink to="/program-head/ideas">
+            <UiButton variant="outline" size="sm">Review</UiButton>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <div class="flex flex-wrap gap-6 pt-2 text-sm">
+      <NuxtLink to="/program-head/schedules" class="font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground">
+        Manage Schedules
       </NuxtLink>
-      <NuxtLink to="/program-head/schedules">
-        <UiCard class="p-5 hover:border-primary/50 transition">
-          <h3 class="font-semibold flex items-center justify-between">Schedules <ArrowRight class="h-4 w-4" /></h3>
-          <p class="mt-1 text-sm text-muted-foreground">Schedule proposal seminars and final defenses.</p>
-        </UiCard>
-      </NuxtLink>
-      <NuxtLink to="/program-head/archive">
-        <UiCard class="p-5 hover:border-primary/50 transition">
-          <h3 class="font-semibold flex items-center justify-between">Alumni Archive <ArrowRight class="h-4 w-4" /></h3>
-          <p class="mt-1 text-sm text-muted-foreground">Browse completed and graded theses.</p>
-        </UiCard>
+      <NuxtLink to="/program-head/archive" class="font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground">
+        Alumni Archive
       </NuxtLink>
     </div>
   </div>
