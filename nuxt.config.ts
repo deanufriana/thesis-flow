@@ -1,6 +1,9 @@
+const isDemoMode = process.env.NUXT_PUBLIC_DEMO_MODE === 'true'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-01',
   devtools: { enabled: false },
+  ssr: !isDemoMode,
 
   modules: [
     '@nuxtjs/tailwindcss',
@@ -10,6 +13,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   app: {
+    baseURL: process.env.NUXT_APP_BASE_URL || '/',
     head: {
       title: 'ThesisFlow — Academic Thesis Management',
       htmlAttrs: { lang: 'en' },
@@ -44,6 +48,7 @@ export default defineNuxtConfig({
     },
     public: {
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000',
+      demoMode: isDemoMode,
     },
   },
 
