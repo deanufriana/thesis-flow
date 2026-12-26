@@ -20,6 +20,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'color-scheme', content: 'light dark' },
         {
           name: 'description',
           content: 'Modern academic thesis workflow, guidance card, scheduling, and QR verification portal.',

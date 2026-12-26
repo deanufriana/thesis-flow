@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useToast } from '~/composables/useToast'
+import { formatDate } from '~/utils/format'
+
 definePageMeta({ middleware: 'auth' })
 
+const toast = useToast()
 const [{ data: ideas, refresh }, { data: lecturers }] = await Promise.all([
   useFetch<{
     items: Array<{
@@ -18,8 +22,6 @@ const [{ data: ideas, refresh }, { data: lecturers }] = await Promise.all([
 ])
 
 const selected = reactive<Record<string, { sup1: string; sup2: string; note: string }>>({})
-const statusMsg = ref('')
-const errorMsg = ref('')
 
 function getState(id: string) {
   if (!selected[id]) {
@@ -29,9 +31,11 @@ function getState(id: string) {
 }
 
 async function review(ideaId: string, decision: 'APPROVED' | 'REJECTED' | 'REVISION') {
-  statusMsg.value = ''
-  errorMsg.value = ''
   const s = getState(ideaId)
+  if (decision === 'APPROVED' && (!s.sup1 || !s.sup2)) {
+    toast.error('Advisors required', 'Please select both Primary Advisor and Co-Advisor.')
+    return
+  }
   try {
     await $fetch(`/api/ideas/${ideaId}/review`, {
       method: 'POST',
@@ -42,71 +46,81 @@ async function review(ideaId: string, decision: 'APPROVED' | 'REJECTED' | 'REVIS
         supervisor2Id: decision === 'APPROVED' ? s.sup2 : undefined,
       },
     })
-    statusMsg.value = `Idea marked as ${decision}.`
+    toast.success(`Idea ${decision.toLowerCase()}`, 'Student has been notified.')
     await refresh()
   } catch (err: any) {
-    errorMsg.value = err?.data?.statusMessage || 'Failed to submit review'
+    toast.error('Review failed', err?.data?.statusMessage || 'Failed to submit review')
   }
 }
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold tracking-tight">Thesis Idea Reviews</h1>
-      <p class="text-sm text-muted-foreground">
-        Approve student proposals and assign two advisors atomically. Rejected ideas remain in history.
-      </p>
-    </div>
+  <div class="max-w-4xl space-y-6">
+    <UiPageHeader
+      title="Thesis Idea Reviews"
+      eyebrow="Program Head"
+      subtitle="Approve student proposals and assign two advisors atomically. Rejected ideas stay in history."
+    />
 
-    <div v-if="statusMsg" class="rounded-md bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{{ statusMsg }}</div>
-    <div v-if="errorMsg" class="rounded-md bg-destructive/10 px-4 py-2 text-sm text-destructive">{{ errorMsg }}</div>
-
-    <div v-if="!ideas?.items?.length" class="rounded-xl border bg-card p-10 text-center text-sm text-muted-foreground">
+    <p v-if="!ideas?.items?.length" class="border-t border-b py-10 text-center text-sm text-muted-foreground">
       No thesis ideas in your program yet.
-    </div>
+    </p>
 
-    <UiCard v-for="idea in ideas?.items || []" :key="idea.id" class="p-5 space-y-4">
-      <div class="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 class="font-semibold">{{ idea.title }}</h3>
-          <p class="text-xs text-muted-foreground">{{ idea.studentName }} ({{ idea.studentIdNumber }})</p>
+    <ul v-else class="divide-y border-b">
+      <li v-for="idea in ideas.items" :key="idea.id" class="py-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="font-serif text-lg font-semibold leading-snug">{{ idea.title }}</h2>
+            <p class="mt-1 text-xs text-muted-foreground tabular-nums">
+              {{ idea.studentName }} · <span class="font-mono">{{ idea.studentIdNumber }}</span> · Submitted {{ formatDate(idea.createdAt) }}
+            </p>
+          </div>
+          <UiStatusBadge :status="idea.status" />
         </div>
-        <UiStatusBadge :status="idea.status" />
-      </div>
 
-      <p class="text-sm text-muted-foreground">{{ idea.description }}</p>
+        <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">{{ idea.description }}</p>
 
-      <div v-if="idea.status !== 'APPROVED'" class="space-y-3 border-t pt-4">
-        <div class="grid gap-3 sm:grid-cols-2">
-          <select
-            v-model="getState(idea.id).sup1"
-            class="h-9 rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="">Select Primary Advisor</option>
-            <option v-for="l in lecturers?.items || []" :key="l.id" :value="l.id">{{ l.name }}</option>
-          </select>
-          <select
-            v-model="getState(idea.id).sup2"
-            class="h-9 rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="">Select Co-Advisor</option>
-            <option
-              v-for="l in (lecturers?.items || []).filter((x) => x.id !== getState(idea.id).sup1)"
-              :key="l.id"
-              :value="l.id"
-            >
-              {{ l.name }}
-            </option>
-          </select>
+        <blockquote
+          v-if="idea.reviewNote && idea.status === 'APPROVED'"
+          class="border-l-2 border-primary/50 pl-3.5 py-0.5 text-xs text-foreground/90"
+        >
+          <span class="font-medium">Reviewer note:</span> {{ idea.reviewNote }}
+        </blockquote>
+
+        <div v-if="idea.status !== 'APPROVED'" class="rounded-lg border bg-sidebar/60 p-4 space-y-3">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+              <label :for="`sup1-${idea.id}`" class="block text-xs font-medium text-foreground">Primary Advisor</label>
+              <UiSelect :id="`sup1-${idea.id}`" v-model="getState(idea.id).sup1">
+                <option value="">Select Primary Advisor</option>
+                <option v-for="l in lecturers?.items || []" :key="l.id" :value="l.id">{{ l.name }}</option>
+              </UiSelect>
+            </div>
+            <div class="space-y-1">
+              <label :for="`sup2-${idea.id}`" class="block text-xs font-medium text-foreground">Co-Advisor</label>
+              <UiSelect :id="`sup2-${idea.id}`" v-model="getState(idea.id).sup2">
+                <option value="">Select Co-Advisor</option>
+                <option
+                  v-for="l in (lecturers?.items || []).filter((x) => x.id !== getState(idea.id).sup1)"
+                  :key="l.id"
+                  :value="l.id"
+                >
+                  {{ l.name }}
+                </option>
+              </UiSelect>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label :for="`note-${idea.id}`" class="block text-xs font-medium text-foreground">Review Note (optional)</label>
+            <UiInput :id="`note-${idea.id}`" v-model="getState(idea.id).note" placeholder="Feedback or revision guidance..." />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <UiButton size="sm" @click="review(idea.id, 'APPROVED')">Approve &amp; Assign Advisors</UiButton>
+            <UiButton variant="outline" size="sm" @click="review(idea.id, 'REVISION')">Request Revision</UiButton>
+            <UiButton variant="destructive" size="sm" @click="review(idea.id, 'REJECTED')">Reject</UiButton>
+          </div>
         </div>
-        <UiInput v-model="getState(idea.id).note" placeholder="Review feedback / note (optional)" />
-        <div class="flex flex-wrap gap-2">
-          <UiButton size="sm" @click="review(idea.id, 'APPROVED')">Approve & Assign Advisors</UiButton>
-          <UiButton variant="outline" size="sm" @click="review(idea.id, 'REVISION')">Request Revision</UiButton>
-          <UiButton variant="destructive" size="sm" @click="review(idea.id, 'REJECTED')">Reject</UiButton>
-        </div>
-      </div>
-    </UiCard>
+      </li>
+    </ul>
   </div>
 </template>

@@ -12,23 +12,38 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
 
 <template>
   <div class="max-w-4xl space-y-8">
-    <div class="border-b pb-5">
-      <p class="text-xs text-muted-foreground">Administration</p>
-      <h1 class="mt-1 font-serif text-2xl font-semibold tracking-tight">System Overview</h1>
-    </div>
+    <UiPageHeader
+      title="System Overview"
+      eyebrow="Administration"
+    />
 
     <dl class="grid grid-cols-3 divide-x border-b pb-6 text-sm">
       <div class="pr-4">
         <dt class="text-xs text-muted-foreground">Total Users</dt>
-        <dd class="mt-1 text-xl font-semibold tabular-nums">{{ usersData?.total ?? 0 }}</dd>
+        <dd class="mt-1">
+          <NuxtLink to="/admin/users" class="text-xl font-semibold tabular-nums hover:text-primary hover:underline">
+            {{ usersData?.total ?? 0 }}
+          </NuxtLink>
+        </dd>
       </div>
       <div class="px-4">
         <dt class="text-xs text-muted-foreground">Pending Approvals</dt>
-        <dd class="mt-1 text-xl font-semibold tabular-nums text-[#8A5A12]">{{ pendingData?.total ?? 0 }}</dd>
+        <dd class="mt-1">
+          <NuxtLink
+            to="/admin/users"
+            class="text-xl font-semibold tabular-nums text-[#8A5A12] dark:text-amber-400 hover:underline"
+          >
+            {{ pendingData?.total ?? 0 }}
+          </NuxtLink>
+        </dd>
       </div>
       <div class="pl-4">
         <dt class="text-xs text-muted-foreground">Departments</dt>
-        <dd class="mt-1 text-xl font-semibold tabular-nums">{{ deptsData?.items?.length ?? 0 }}</dd>
+        <dd class="mt-1">
+          <NuxtLink to="/admin/departments" class="text-xl font-semibold tabular-nums hover:text-primary hover:underline">
+            {{ deptsData?.items?.length ?? 0 }}
+          </NuxtLink>
+        </dd>
       </div>
     </dl>
 
@@ -39,7 +54,7 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
             <p class="text-sm font-semibold">Users &amp; Approvals</p>
             <p class="text-xs text-muted-foreground mt-0.5">Approve student registrations, add lecturers, send password setup links.</p>
           </div>
-          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" />
+          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
         </NuxtLink>
       </li>
       <li>
@@ -48,7 +63,7 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
             <p class="text-sm font-semibold">Departments &amp; Programs</p>
             <p class="text-xs text-muted-foreground mt-0.5">Configure departments, concentrations, and assign Program Heads.</p>
           </div>
-          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" />
+          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
         </NuxtLink>
       </li>
       <li>
@@ -57,7 +72,7 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
             <p class="text-sm font-semibold">Institution Settings</p>
             <p class="text-xs text-muted-foreground mt-0.5">Customize PDF headers, academic year, address, and timezone.</p>
           </div>
-          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" />
+          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
         </NuxtLink>
       </li>
     </ul>

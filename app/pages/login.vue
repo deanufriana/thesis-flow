@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Eye, EyeOff } from 'lucide-vue-next'
 import { useCurrentUser } from '~/composables/useCurrentUser'
 
 definePageMeta({ layout: 'auth' })
@@ -10,6 +11,7 @@ const isDemo = computed(() => Boolean(config.public.demoMode))
 
 const identifier = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const errorMsg = ref('')
 const loading = ref(false)
 
@@ -46,18 +48,53 @@ async function demoSignIn(id: string) {
     </p>
 
     <form class="mt-6 space-y-4" @submit.prevent="handleLogin">
-      <div v-if="errorMsg" class="rounded-md border border-[#EBCACA] bg-[#FBEEEE] px-3 py-2 text-xs text-[#8F2323]">
+      <div
+        v-if="errorMsg"
+        role="alert"
+        class="rounded-md border border-[#EBCACA] bg-[#FBEEEE] px-3 py-2 text-xs text-[#8F2323] dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+      >
         {{ errorMsg }}
       </div>
 
       <div class="space-y-1.5">
-        <label class="text-xs font-medium text-foreground" for="identifier">ID or Email</label>
-        <UiInput id="identifier" v-model="identifier" placeholder="STU-2026-001 or admin" required />
+        <label class="block text-xs font-medium text-foreground" for="login-identifier">ID or Email</label>
+        <UiInput
+          id="login-identifier"
+          v-model="identifier"
+          name="identifier"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="STU-2026-001 or admin"
+          required
+        />
       </div>
 
       <div class="space-y-1.5">
-        <label class="text-xs font-medium text-foreground" for="password">Password</label>
-        <UiInput id="password" v-model="password" type="password" placeholder="••••••••" required />
+        <label class="block text-xs font-medium text-foreground" for="login-password">Password</label>
+        <div class="relative">
+          <UiInput
+            id="login-password"
+            v-model="password"
+            name="password"
+            :type="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="pr-9"
+            required
+          />
+          <button
+            type="button"
+            :aria-label="showPassword ? 'Hide password' : 'Show password'"
+            :aria-pressed="showPassword"
+            class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+            @click="showPassword = !showPassword"
+          >
+            <EyeOff v-if="showPassword" class="h-4 w-4" aria-hidden="true" />
+            <Eye v-else class="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <UiButton type="submit" class="w-full" :disabled="loading">

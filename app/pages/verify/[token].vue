@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { CheckCircle2, ShieldAlert } from 'lucide-vue-next'
+import { ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-vue-next'
+import { pluralize } from '~/utils/format'
 
 definePageMeta({ layout: 'auth' })
 
@@ -20,7 +21,7 @@ const { data, error } = await useFetch<{
 <template>
   <UiCard class="p-6">
     <div v-if="error" class="py-4 text-center space-y-2.5">
-      <ShieldAlert class="mx-auto h-8 w-8 text-[#8F2323]" />
+      <ShieldAlert class="mx-auto h-8 w-8 text-[#8F2323] dark:text-red-400" aria-hidden="true" />
       <h1 class="font-serif text-lg font-semibold">Invalid Verification Code</h1>
       <p class="text-xs text-muted-foreground leading-relaxed">
         This guidance card QR code could not be verified. Please contact the academic office.
@@ -29,7 +30,7 @@ const { data, error } = await useFetch<{
 
     <div v-else-if="data" class="space-y-5">
       <div class="flex items-start gap-2.5 border-b pb-4">
-        <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-[#1F5C3F]" />
+        <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-[#1F5C3F] dark:text-emerald-400" aria-hidden="true" />
         <div>
           <h1 class="font-serif text-lg font-semibold leading-tight">Verified Guidance Card</h1>
           <p class="text-xs text-muted-foreground">{{ data.institution.name }}</p>
@@ -56,7 +57,9 @@ const { data, error } = await useFetch<{
           </div>
           <div>
             <dt class="text-muted-foreground">Guidance Entries</dt>
-            <dd class="mt-0.5 font-medium tabular-nums">{{ data.verifiedGuidanceCount }} verified</dd>
+            <dd class="mt-0.5 font-medium tabular-nums">
+              {{ pluralize(data.verifiedGuidanceCount, 'verified entry', 'verified entries') }}
+            </dd>
           </div>
         </div>
         <div>
@@ -79,6 +82,13 @@ const { data, error } = await useFetch<{
       <p class="border-t pt-3 text-[11px] text-center text-muted-foreground font-mono break-all">
         {{ data.thesis.qrToken }}
       </p>
+    </div>
+
+    <div class="mt-5 border-t pt-4 text-center">
+      <NuxtLink to="/" class="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+        Return to ThesisFlow
+      </NuxtLink>
     </div>
   </UiCard>
 </template>

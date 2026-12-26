@@ -13,10 +13,10 @@ const [{ data: thesesData }, { data: schedulesData }] = await Promise.all([
 
 <template>
   <div class="max-w-4xl space-y-8">
-    <div class="border-b pb-5">
-      <p class="text-xs text-muted-foreground">Lecturer Workspace</p>
-      <h1 class="mt-1 font-serif text-2xl font-semibold tracking-tight">{{ user?.name }}</h1>
-    </div>
+    <UiPageHeader
+      :title="user?.name || 'Lecturer Dashboard'"
+      eyebrow="Lecturer Workspace"
+    />
 
     <dl class="grid grid-cols-2 divide-x border-b pb-6 text-sm max-w-md">
       <div class="pr-6">
@@ -33,12 +33,12 @@ const [{ data: thesesData }, { data: schedulesData }] = await Promise.all([
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-semibold">Supervised Theses</h2>
         <NuxtLink to="/lecturer/theses" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-          View all <ArrowRight class="h-3 w-3" />
+          View all <ArrowRight class="h-3 w-3" aria-hidden="true" />
         </NuxtLink>
       </div>
-      <div v-if="!thesesData?.items?.length" class="border-t py-8 text-sm text-muted-foreground">
+      <p v-if="!thesesData?.items?.length" class="border-t py-8 text-sm text-muted-foreground">
         No supervised theses assigned yet.
-      </div>
+      </p>
       <ul v-else class="divide-y border-t border-b">
         <li v-for="t in thesesData.items.slice(0, 6)" :key="t.id">
           <NuxtLink

@@ -2,6 +2,8 @@
 import { Check, Download, FileDown } from 'lucide-vue-next'
 import { useCurrentUser } from '~/composables/useCurrentUser'
 import { useToast } from '~/composables/useToast'
+import { useDemoPreview } from '~/composables/useDemoPreview'
+import { apiHref, formatDate, formatFileSize, pluralize } from '~/utils/format'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -9,6 +11,7 @@ const route = useRoute()
 const thesisId = computed(() => String(route.params.id))
 const { user } = useCurrentUser()
 const toast = useToast()
+const { openOrNavigatePdf, isDemo } = useDemoPreview()
 
 const { data: detail, refresh } = await useFetch<{
   thesis: any
@@ -64,6 +67,50 @@ async function submitGrade() {
     toast.error('Grading failed', err?.data?.statusMessage)
   }
 }
+
+function openGuidanceCard() {
+  if (!detail.value?.thesis) return
+  const t = detail.value.thesis
+  openOrNavigatePdf(`/api/theses/${t.id}/guidance-card.pdf`, {
+    kind: 'guidance-card',
+    title: t.title,
+    subtitle: 'Official Thesis Guidance Card',
+    qrToken: t.qrToken,
+    meta: [
+      { label: 'Student', value: t.studentName },
+      { label: 'Student ID', value: t.studentIdNumber },
+      { label: 'Program', value: `${t.departmentName || '—'} / ${t.concentrationName || '—'}` },
+      { label: 'Current Stage', value: t.stage },
+    ],
+    body: t.abstract,
+    advisors: (detail.value.supervisors || []).map((s) => ({
+      position: s.position,
+      name: s.lecturerName,
+      proposalStatus: s.proposalStatus,
+      thesisStatus: s.thesisStatus,
+    })),
+    logs: (detail.value.guidanceLogs || []).map((l) => ({
+      meetingDate: l.meetingDate,
+      lecturerName: l.lecturerName,
+      note: l.note,
+    })),
+  })
+}
+
+function downloadDocument(doc: any) {
+  openOrNavigatePdf(`/api/theses/${thesisId.value}/documents/${doc.id}/download`, {
+    kind: 'document',
+    title: doc.originalName,
+    subtitle: `${doc.docType.replace(/_/g, ' ')} · Version v${doc.version}`,
+    meta: [
+      { label: 'Uploaded By', value: doc.uploaderName },
+      { label: 'Uploaded Date', value: formatDate(doc.createdAt) },
+      { label: 'File Size', value: formatFileSize(doc.fileSize) },
+      { label: 'Document Type', value: doc.docType.replace(/_/g, ' ') },
+    ],
+    body: doc.note || 'No version note provided.',
+  })
+}
 </script>
 
 <template>
@@ -72,11 +119,15 @@ async function submitGrade() {
       <header class="space-y-3">
         <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <UiStatusBadge :status="detail.thesis.stage" />
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>{{ detail.thesis.studentName }}</span>
           <span class="font-mono tabular-nums">({{ detail.thesis.studentIdNumber }})</span>
         </div>
-        <h1 class="font-serif text-2xl sm:text-3xl font-semibold leading-snug tracking-tight">
+        <h1
+          id="page-heading"
+          tabindex="-1"
+          class="font-serif text-2xl sm:text-3xl font-semibold leading-snug tracking-tight outline-none"
+        >
           {{ detail.thesis.title }}
         </h1>
         <ThesisStepper :stage="detail.thesis.stage" class="pt-2" />
@@ -85,10 +136,19 @@ async function submitGrade() {
       <section v-if="isMyAssignment" class="space-y-3 border-b pb-6">
         <h2 class="text-sm font-semibold">Record Guidance Note</h2>
         <form class="space-y-3" @submit.prevent="addGuidance">
-          <div class="max-w-[180px]">
-            <UiInput v-model="meetingDate" type="date" required />
+          <div class="max-w-[200px] space-y-1">
+            <label for="meeting-date" class="block text-xs font-medium text-foreground">Meeting Date</label>
+            <UiInput id="meeting-date" v-model="meetingDate" type="date" required />
           </div>
-          <UiTextarea v-model="guidanceNote" placeholder="Summary of consultation, feedback, and next milestone..." required />
+          <div class="space-y-1">
+            <label for="guidance-note" class="block text-xs font-medium text-foreground">Consultation Note</label>
+            <UiTextarea
+              id="guidance-note"
+              v-model="guidanceNote"
+              placeholder="Summary of consultation, feedback, and next milestone..."
+              required
+            />
+          </div>
           <UiButton type="submit" size="sm">Add Entry</UiButton>
         </form>
       </section>
@@ -96,14 +156,16 @@ async function submitGrade() {
       <section class="space-y-4">
         <div class="flex items-center justify-between border-b pb-2">
           <h2 class="text-sm font-semibold">Guidance History</h2>
-          <span class="text-xs text-muted-foreground tabular-nums">{{ detail.guidanceLogs.length }} entries</span>
+          <span class="text-xs text-muted-foreground tabular-nums">
+            {{ pluralize(detail.guidanceLogs.length, 'entry', 'entries') }}
+          </span>
         </div>
         <p v-if="!detail.guidanceLogs.length" class="text-sm text-muted-foreground">No guidance logs yet.</p>
         <ol v-else class="divide-y border-b">
           <li v-for="log in detail.guidanceLogs" :key="log.id" class="py-4 space-y-1">
             <div class="flex justify-between text-xs">
               <span class="font-medium text-foreground">{{ log.lecturerName }}</span>
-              <span class="font-mono text-muted-foreground tabular-nums">{{ log.meetingDate }}</span>
+              <span class="font-mono text-muted-foreground tabular-nums">{{ formatDate(log.meetingDate) }}</span>
             </div>
             <p class="max-w-prose text-sm text-muted-foreground leading-relaxed">{{ log.note }}</p>
           </li>
@@ -114,18 +176,33 @@ async function submitGrade() {
         <h2 class="text-sm font-semibold">Submitted Documents</h2>
         <ul class="divide-y border-t border-b text-sm">
           <li v-if="!detail.documents.length" class="py-6 text-center text-muted-foreground">No documents uploaded.</li>
-          <li v-for="doc in detail.documents" :key="doc.id" class="flex items-center justify-between py-3">
+          <li v-for="doc in detail.documents" :key="doc.id" class="flex items-center justify-between gap-3 py-3">
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <UiStatusBadge :status="doc.docType" />
                 <span class="font-mono text-xs tabular-nums">v{{ doc.version }}</span>
                 <span class="truncate font-medium">{{ doc.originalName }}</span>
               </div>
               <p v-if="doc.note" class="mt-0.5 text-xs text-muted-foreground">{{ doc.note }}</p>
             </div>
-            <a :href="`/api/theses/${thesisId}/documents/${doc.id}/download`">
-              <UiButton variant="outline" size="sm"><Download class="h-3.5 w-3.5" /></UiButton>
-            </a>
+            <UiButton
+              v-if="isDemo"
+              variant="outline"
+              size="icon"
+              :aria-label="`Download ${doc.originalName}`"
+              @click="downloadDocument(doc)"
+            >
+              <Download class="h-3.5 w-3.5" aria-hidden="true" />
+            </UiButton>
+            <UiButton
+              v-else
+              :href="apiHref(`/api/theses/${thesisId}/documents/${doc.id}/download`)"
+              variant="outline"
+              size="icon"
+              :aria-label="`Download ${doc.originalName}`"
+            >
+              <Download class="h-3.5 w-3.5" aria-hidden="true" />
+            </UiButton>
           </li>
         </ul>
       </section>
@@ -133,21 +210,21 @@ async function submitGrade() {
 
     <!-- Sticky Right Rail -->
     <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-[72px] lg:self-start">
-      <a :href="`/api/theses/${thesisId}/guidance-card.pdf`" target="_blank" class="block">
-        <UiButton variant="outline" class="w-full"><FileDown class="h-4 w-4" /> Guidance Card PDF</UiButton>
-      </a>
+      <UiButton variant="outline" class="w-full" @click="openGuidanceCard">
+        <FileDown class="h-4 w-4" aria-hidden="true" /> Guidance Card PDF
+      </UiButton>
 
       <section v-if="isMyAssignment" class="space-y-3 border-t pt-5">
-        <h3 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Advisor Sign-off</h3>
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Advisor Sign-off</h3>
         <div class="space-y-2">
           <UiButton size="sm" class="w-full justify-start" @click="decide('PROPOSAL', 'APPROVED')">
-            <Check class="h-3.5 w-3.5" /> Approve Proposal
+            <Check class="h-3.5 w-3.5" aria-hidden="true" /> Approve Proposal
           </UiButton>
           <UiButton variant="outline" size="sm" class="w-full justify-start" @click="decide('PROPOSAL', 'REVISION')">
             Request Proposal Revision
           </UiButton>
           <UiButton size="sm" class="w-full justify-start mt-2" @click="decide('THESIS', 'APPROVED')">
-            <Check class="h-3.5 w-3.5" /> Approve Final Thesis
+            <Check class="h-3.5 w-3.5" aria-hidden="true" /> Approve Final Thesis
           </UiButton>
           <UiButton variant="outline" size="sm" class="w-full justify-start" @click="decide('THESIS', 'REVISION')">
             Request Thesis Revision
@@ -156,19 +233,22 @@ async function submitGrade() {
       </section>
 
       <section v-if="user?.isProgramHead || user?.role === 'ADMIN'" class="space-y-3 border-t pt-5">
-        <h3 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Final Grade</h3>
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Final Grade</h3>
         <p class="text-xs text-muted-foreground">Marks the thesis completed and promotes the student to Alumni.</p>
-        <form class="flex gap-2" @submit.prevent="submitGrade">
-          <UiInput v-model="score" type="number" min="0" max="100" step="0.5" class="w-24 tabular-nums" required />
+        <form class="flex items-end gap-2" @submit.prevent="submitGrade">
+          <div class="space-y-1">
+            <label for="final-score" class="block text-xs font-medium text-foreground">Score (0–100)</label>
+            <UiInput id="final-score" v-model="score" type="number" min="0" max="100" step="0.5" class="w-24 tabular-nums" required />
+          </div>
           <UiButton type="submit" size="sm" class="flex-1">Publish Grade</UiButton>
         </form>
       </section>
 
       <section class="space-y-2.5 border-t pt-5">
-        <h3 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Advisors</h3>
-        <div v-for="s in detail.supervisors" :key="s.id" class="text-xs space-y-1">
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Advisors</h3>
+        <div v-for="s in detail.supervisors" :key="s.id" class="text-xs space-y-1.5">
           <p class="font-medium text-foreground">{{ s.position }}. {{ s.lecturerName }}</p>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <UiStatusBadge :status="s.proposalStatus" />
             <UiStatusBadge :status="s.thesisStatus" />
           </div>

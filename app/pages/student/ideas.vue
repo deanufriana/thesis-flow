@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { FileDown } from 'lucide-vue-next'
+import { FileDown, Plus, X } from 'lucide-vue-next'
+import { useToast } from '~/composables/useToast'
+import { useDemoPreview } from '~/composables/useDemoPreview'
+import { useCurrentUser } from '~/composables/useCurrentUser'
+import { formatDate } from '~/utils/format'
 
 definePageMeta({ middleware: 'auth' })
+
+const toast = useToast()
+const { user } = useCurrentUser()
+const { openOrNavigatePdf } = useDemoPreview()
 
 const { data, refresh } = await useFetch<{
   items: Array<{
@@ -14,92 +22,156 @@ const { data, refresh } = await useFetch<{
   }>
 }>('/api/ideas')
 
+const showForm = ref((data.value?.items?.length || 0) === 0)
 const title = ref('')
 const description = ref('')
 const errorMsg = ref('')
-const successMsg = ref('')
 const submitting = ref(false)
 
 async function submitIdea() {
   errorMsg.value = ''
-  successMsg.value = ''
+  if (title.value.trim().length < 8) {
+    errorMsg.value = 'Title must be at least 8 characters.'
+    return
+  }
+  if (description.value.trim().length < 20) {
+    errorMsg.value = 'Abstract must be at least 20 characters.'
+    return
+  }
   submitting.value = true
   try {
     await $fetch('/api/ideas', {
       method: 'POST',
-      body: { title: title.value, description: description.value },
+      body: { title: title.value.trim(), description: description.value.trim() },
     })
     title.value = ''
     description.value = ''
-    successMsg.value = 'Thesis idea submitted for Program Head review.'
+    showForm.value = false
+    toast.success('Idea submitted', 'Your proposal is awaiting Program Head review.')
     await refresh()
   } catch (err: any) {
     errorMsg.value = err?.data?.statusMessage || 'Failed to submit idea'
+    toast.error('Submission failed', errorMsg.value)
   } finally {
     submitting.value = false
   }
 }
+
+function openSubmissionForm(idea: { id: string; title: string; description: string; status: string; createdAt: string }) {
+  openOrNavigatePdf(`/api/ideas/${idea.id}/submission-form.pdf`, {
+    kind: 'submission-form',
+    title: 'Thesis Title Submission Form',
+    subtitle: `Submitted ${formatDate(idea.createdAt)}`,
+    meta: [
+      { label: 'Student', value: user.value?.name || '—' },
+      { label: 'Student ID', value: user.value?.identityNumber || '—' },
+      { label: 'Program', value: user.value?.concentrationName || user.value?.departmentName || '—' },
+      { label: 'Status', value: idea.status },
+    ],
+    body: `${idea.title}\n\n${idea.description}`,
+  })
+}
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold tracking-tight">Thesis Ideas</h1>
-      <p class="text-sm text-muted-foreground">
-        Submit your proposed title and track review feedback (full history preserved).
-      </p>
-    </div>
+  <div class="max-w-4xl space-y-8">
+    <UiPageHeader
+      title="Thesis Ideas"
+      eyebrow="Proposals"
+      subtitle="Submit proposed titles and review Program Head feedback. Full history is preserved."
+    >
+      <template #actions>
+        <UiButton
+          :variant="showForm ? 'outline' : 'default'"
+          size="sm"
+          @click="showForm = !showForm"
+        >
+          <X v-if="showForm" class="h-3.5 w-3.5" aria-hidden="true" />
+          <Plus v-else class="h-3.5 w-3.5" aria-hidden="true" />
+          {{ showForm ? 'Cancel' : 'Submit Idea' }}
+        </UiButton>
+      </template>
+    </UiPageHeader>
 
-    <UiCard class="p-6">
-      <h2 class="font-semibold mb-4">Submit New Idea</h2>
+    <section v-if="showForm" class="rounded-lg border bg-sidebar/60 p-6 space-y-4">
+      <h2 class="text-sm font-semibold">New Idea Proposal</h2>
       <form class="space-y-4" @submit.prevent="submitIdea">
-        <div v-if="errorMsg" class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div
+          v-if="errorMsg"
+          role="alert"
+          class="rounded-md border border-[#EBCACA] bg-[#FBEEEE] px-3 py-2 text-xs text-[#8F2323] dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+        >
           {{ errorMsg }}
         </div>
-        <div v-if="successMsg" class="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          {{ successMsg }}
-        </div>
         <div class="space-y-1.5">
-          <label class="text-sm font-medium">Proposed Thesis Title</label>
-          <UiInput v-model="title" placeholder="Enter a clear, specific research title..." required />
-        </div>
-        <div class="space-y-1.5">
-          <label class="text-sm font-medium">Abstract / Background Description</label>
-          <UiTextarea
-            v-model="description"
-            placeholder="Describe the problem statement, objectives, and proposed method..."
+          <label for="idea-title" class="block text-xs font-medium text-foreground">Proposed Thesis Title</label>
+          <UiInput
+            id="idea-title"
+            v-model="title"
+            placeholder="Enter a clear, specific research title..."
+            minlength="8"
             required
           />
         </div>
-        <UiButton type="submit" :disabled="submitting">
-          {{ submitting ? 'Submitting...' : 'Submit Idea' }}
-        </UiButton>
+        <div class="space-y-1.5">
+          <label for="idea-description" class="block text-xs font-medium text-foreground">Abstract / Background Description</label>
+          <UiTextarea
+            id="idea-description"
+            v-model="description"
+            placeholder="Describe the problem statement, objectives, and proposed method..."
+            minlength="20"
+            required
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <UiButton type="submit" :disabled="submitting">
+            {{ submitting ? 'Submitting...' : 'Submit for Review' }}
+          </UiButton>
+          <UiButton variant="ghost" type="button" @click="showForm = false">Cancel</UiButton>
+        </div>
       </form>
-    </UiCard>
+    </section>
 
-    <div class="space-y-3">
-      <h2 class="font-semibold">Submission History</h2>
-      <div v-if="!data?.items?.length" class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
-        No thesis ideas submitted yet.
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground">
+          Submission History
+        </h2>
+        <span class="text-xs text-muted-foreground tabular-nums">{{ data?.items?.length || 0 }} total</span>
       </div>
-      <UiCard v-for="idea in data?.items || []" :key="idea.id" class="p-5 space-y-2">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <h3 class="font-semibold">{{ idea.title }}</h3>
-          <UiStatusBadge :status="idea.status" />
-        </div>
-        <p class="text-sm text-muted-foreground">{{ idea.description }}</p>
-        <div v-if="idea.reviewNote" class="rounded-md bg-muted px-3 py-2 text-xs">
-          <span class="font-medium">Reviewer Note:</span> {{ idea.reviewNote }}
-        </div>
-        <div class="flex items-center justify-between pt-2 text-xs text-muted-foreground">
-          <span>Submitted {{ new Date(idea.createdAt).toLocaleDateString() }}</span>
-          <a :href="`/api/ideas/${idea.id}/submission-form.pdf`" target="_blank">
-            <UiButton variant="outline" size="sm">
-              <FileDown class="h-3.5 w-3.5" /> Submission Form PDF
+
+      <p v-if="!data?.items?.length" class="border-t border-b py-10 text-center text-sm text-muted-foreground">
+        No thesis ideas submitted yet.
+      </p>
+
+      <ul v-else class="divide-y border-t border-b">
+        <li v-for="idea in data.items" :key="idea.id" class="py-6 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h3 class="font-serif text-lg font-semibold leading-snug max-w-2xl">
+              {{ idea.title }}
+            </h3>
+            <UiStatusBadge :status="idea.status" />
+          </div>
+
+          <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {{ idea.description }}
+          </p>
+
+          <blockquote
+            v-if="idea.reviewNote"
+            class="border-l-2 border-primary/50 pl-3.5 py-0.5 text-xs leading-relaxed text-foreground/90"
+          >
+            <span class="font-medium">Reviewer note:</span> {{ idea.reviewNote }}
+          </blockquote>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
+            <span class="tabular-nums">Submitted {{ formatDate(idea.createdAt) }}</span>
+            <UiButton variant="outline" size="sm" @click="openSubmissionForm(idea)">
+              <FileDown class="h-3.5 w-3.5" aria-hidden="true" /> Submission Form PDF
             </UiButton>
-          </a>
-        </div>
-      </UiCard>
-    </div>
+          </div>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

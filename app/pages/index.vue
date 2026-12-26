@@ -15,53 +15,52 @@ const workflow = [
 </script>
 
 <template>
-  <div class="min-h-screen bg-background text-foreground">
+  <div class="min-h-screen bg-background text-foreground flex flex-col">
     <!-- Minimal Header -->
     <header class="border-b">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
         <NuxtLink to="/" class="flex items-center gap-2 font-serif text-base font-semibold tracking-tight">
-          <GraduationCap class="h-4 w-4 text-primary" />
+          <GraduationCap class="h-4 w-4 text-primary" aria-hidden="true" />
           ThesisFlow
         </NuxtLink>
-        <div class="flex items-center gap-3">
+        <nav aria-label="Primary" class="flex items-center gap-4">
           <template v-if="user">
-            <NuxtLink :to="homePath">
-              <UiButton size="sm">Open Workspace <ArrowRight class="h-3.5 w-3.5" /></UiButton>
-            </NuxtLink>
+            <UiButton :to="homePath" size="sm">
+              Open Workspace <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </UiButton>
           </template>
           <template v-else>
-            <NuxtLink to="/register" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <NuxtLink
+              to="/register"
+              class="text-sm font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
+            >
               Register
             </NuxtLink>
-            <NuxtLink to="/login">
-              <UiButton size="sm">Sign in</UiButton>
-            </NuxtLink>
+            <UiButton to="/login" size="sm">Sign in</UiButton>
           </template>
-        </div>
+        </nav>
       </div>
     </header>
 
-    <!-- Split Editorial Hero -->
-    <main class="mx-auto max-w-5xl px-6 py-16 md:py-24">
-      <div class="grid items-center gap-12 lg:grid-cols-12">
-        <div class="lg:col-span-7 space-y-6">
-          <p class="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+    <!-- Split Editorial Hero (tightened so workflow strip is visible above the fold on 1280x720) -->
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 py-12 md:py-16">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7 space-y-5">
+          <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
             Academic Thesis Administration
           </p>
-          <h1 class="font-serif text-4xl font-semibold leading-[1.12] tracking-tight sm:text-[46px]">
+          <h1 class="font-serif text-4xl font-semibold leading-[1.12] tracking-tight sm:text-[44px]">
             Academic thesis management, without the paperwork.
           </h1>
           <p class="max-w-lg text-[15px] leading-relaxed text-muted-foreground">
             One calm workspace for students, advisors, and program heads to review proposals,
             keep a verified consultation log, schedule defenses, and issue QR-backed guidance cards.
           </p>
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <NuxtLink :to="user ? homePath : '/login'">
-              <UiButton size="lg">
-                {{ user ? 'Open Workspace' : 'Sign in to Portal' }}
-                <ArrowRight class="h-4 w-4" />
-              </UiButton>
-            </NuxtLink>
+          <div class="flex flex-wrap items-center gap-5 pt-1">
+            <UiButton :to="user ? homePath : '/login'" size="lg">
+              {{ user ? 'Open Workspace' : 'Sign in to Portal' }}
+              <ArrowRight class="h-4 w-4" aria-hidden="true" />
+            </UiButton>
             <NuxtLink
               to="/register"
               class="text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors"
@@ -73,15 +72,20 @@ const workflow = [
 
         <!-- Static Guidance Card Sheet Preview -->
         <div class="lg:col-span-5">
-          <div class="rounded-lg border bg-background p-6 space-y-5">
+          <div class="rounded-lg border bg-card p-6 space-y-5">
             <div class="flex items-start justify-between gap-4 border-b pb-4">
               <div>
-                <p class="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Official Guidance Card</p>
+                <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                  Official Guidance Card
+                </p>
                 <p class="mt-1 font-serif text-base font-semibold leading-snug">
                   Modernizing Legacy Academic Portals with Nuxt 4
                 </p>
               </div>
-              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded border bg-muted text-foreground">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded border bg-muted text-foreground"
+                aria-hidden="true"
+              >
                 <QrCode class="h-7 w-7" />
               </div>
             </div>
@@ -106,16 +110,16 @@ const workflow = [
             </dl>
 
             <div class="border-t pt-4 space-y-2 text-xs">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-muted-foreground">Advisor 1 · Dr. Elena Rostova</span>
-                <span class="inline-flex items-center gap-1 font-medium text-[#1F5C3F]">
-                  <Check class="h-3.5 w-3.5" /> Proposal
+                <span class="inline-flex items-center gap-1 font-medium text-[#1F5C3F] dark:text-emerald-400 whitespace-nowrap">
+                  <Check class="h-3.5 w-3.5" aria-hidden="true" /> Proposal approved
                 </span>
               </div>
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-muted-foreground">Advisor 2 · Prof. Marcus Vance</span>
-                <span class="inline-flex items-center gap-1 font-medium text-[#1F5C3F]">
-                  <Check class="h-3.5 w-3.5" /> Proposal
+                <span class="inline-flex items-center gap-1 font-medium text-[#1F5C3F] dark:text-emerald-400 whitespace-nowrap">
+                  <Check class="h-3.5 w-3.5" aria-hidden="true" /> Proposal approved
                 </span>
               </div>
             </div>
@@ -124,19 +128,19 @@ const workflow = [
       </div>
 
       <!-- Hairline 4-Step Workflow Strip -->
-      <section class="mt-20 border-t pt-10">
-        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="step in workflow" :key="step.num" class="space-y-2">
+      <section class="mt-14 border-t pt-8">
+        <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <li v-for="step in workflow" :key="step.num" class="space-y-1.5">
             <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ step.num }}</span>
             <h2 class="text-sm font-semibold">{{ step.title }}</h2>
             <p class="text-[13px] leading-relaxed text-muted-foreground">{{ step.desc }}</p>
-          </div>
-        </div>
+          </li>
+        </ol>
       </section>
     </main>
 
     <footer class="border-t">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-5 text-xs text-muted-foreground">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4 text-xs text-muted-foreground">
         <span>ThesisFlow</span>
         <span>Built for university thesis supervision &amp; records</span>
       </div>
