@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileDown, Plus, X } from 'lucide-vue-next'
+import { FileDown, Lightbulb, Plus, X } from 'lucide-vue-next'
 import { useToast } from '~/composables/useToast'
 import { useDemoPreview } from '~/composables/useDemoPreview'
 import { useCurrentUser } from '~/composables/useCurrentUser'
@@ -74,7 +74,7 @@ function openSubmissionForm(idea: { id: string; title: string; description: stri
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
+  <div class="max-w-4xl space-y-6">
     <UiPageHeader
       title="Thesis Ideas"
       eyebrow="Proposals"
@@ -86,50 +86,48 @@ function openSubmissionForm(idea: { id: string; title: string; description: stri
           size="sm"
           @click="showForm = !showForm"
         >
-          <X v-if="showForm" class="h-3.5 w-3.5" aria-hidden="true" />
-          <Plus v-else class="h-3.5 w-3.5" aria-hidden="true" />
+          <X v-if="showForm" aria-hidden="true" />
+          <Plus v-else aria-hidden="true" />
           {{ showForm ? 'Cancel' : 'Submit Idea' }}
         </UiButton>
       </template>
     </UiPageHeader>
 
-    <section v-if="showForm" class="rounded-lg border bg-sidebar/60 p-6 space-y-4">
-      <h2 class="text-sm font-semibold">New Idea Proposal</h2>
-      <form class="space-y-4" @submit.prevent="submitIdea">
-        <div
-          v-if="errorMsg"
-          role="alert"
-          class="rounded-md border border-[#EBCACA] bg-[#FBEEEE] px-3 py-2 text-xs text-[#8F2323] dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
-        >
-          {{ errorMsg }}
-        </div>
-        <div class="space-y-1.5">
-          <label for="idea-title" class="block text-xs font-medium text-foreground">Proposed Thesis Title</label>
-          <UiInput
-            id="idea-title"
-            v-model="title"
-            placeholder="Enter a clear, specific research title..."
-            minlength="8"
-            required
-          />
-        </div>
-        <div class="space-y-1.5">
-          <label for="idea-description" class="block text-xs font-medium text-foreground">Abstract / Background Description</label>
-          <UiTextarea
-            id="idea-description"
-            v-model="description"
-            placeholder="Describe the problem statement, objectives, and proposed method..."
-            minlength="20"
-            required
-          />
-        </div>
-        <div class="flex items-center gap-2">
+    <UiCard v-if="showForm">
+      <UiCardHeader>
+        <UiCardTitle>New Idea Proposal</UiCardTitle>
+      </UiCardHeader>
+      <UiCardContent>
+        <form class="space-y-4" @submit.prevent="submitIdea">
+          <UiAlert v-if="errorMsg" variant="destructive">
+            {{ errorMsg }}
+          </UiAlert>
+          <div class="space-y-1.5">
+            <UiLabel for="idea-title">Proposed Thesis Title</UiLabel>
+            <UiInput
+              id="idea-title"
+              v-model="title"
+              placeholder="Enter a clear, specific research title..."
+              minlength="8"
+              required
+            />
+          </div>
+          <div class="space-y-1.5">
+            <UiLabel for="idea-description">Abstract / Background Description</UiLabel>
+            <UiTextarea
+              id="idea-description"
+              v-model="description"
+              placeholder="Describe the problem statement, objectives, and proposed method..."
+              minlength="20"
+              required
+            />
+          </div>
           <UiButton type="submit" :disabled="submitting">
             {{ submitting ? 'Submitting...' : 'Submit for Review' }}
           </UiButton>
-        </div>
-      </form>
-    </section>
+        </form>
+      </UiCardContent>
+    </UiCard>
 
     <section class="space-y-2">
       <div class="flex items-center justify-between">
@@ -139,14 +137,23 @@ function openSubmissionForm(idea: { id: string; title: string; description: stri
         <span class="text-xs text-muted-foreground tabular-nums">{{ data?.items?.length || 0 }} total</span>
       </div>
 
-      <p v-if="!data?.items?.length" class="border-t border-b py-10 text-center text-sm text-muted-foreground">
-        No thesis ideas submitted yet.
-      </p>
+      <EmptyState
+        v-if="!data?.items?.length"
+        title="No thesis ideas yet"
+        description="Submit your first research idea to start the review process."
+      >
+        <template #icon><Lightbulb /></template>
+        <template #action>
+          <UiButton v-if="!showForm" size="sm" @click="showForm = true">
+            <Plus aria-hidden="true" /> Submit Idea
+          </UiButton>
+        </template>
+      </EmptyState>
 
       <ul v-else class="divide-y border-t border-b">
-        <li v-for="idea in data.items" :key="idea.id" class="py-6 space-y-3">
+        <li v-for="idea in data.items" :key="idea.id" class="space-y-3 py-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <h3 class="font-serif text-lg font-semibold leading-snug max-w-2xl">
+            <h3 class="max-w-2xl font-serif text-lg font-semibold leading-snug">
               {{ idea.title }}
             </h3>
             <UiStatusBadge :status="idea.status" />
@@ -158,7 +165,7 @@ function openSubmissionForm(idea: { id: string; title: string; description: stri
 
           <blockquote
             v-if="idea.reviewNote"
-            class="border-l-2 border-primary/50 pl-3.5 py-0.5 text-xs leading-relaxed text-foreground/90"
+            class="border-l-2 border-primary/50 py-0.5 pl-3.5 text-xs leading-relaxed text-foreground/90"
           >
             <span class="font-medium">Reviewer note:</span> {{ idea.reviewNote }}
           </blockquote>
@@ -166,7 +173,7 @@ function openSubmissionForm(idea: { id: string; title: string; description: stri
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
             <span class="tabular-nums">Submitted {{ formatDate(idea.createdAt) }}</span>
             <UiButton variant="outline" size="sm" @click="openSubmissionForm(idea)">
-              <FileDown class="h-3.5 w-3.5" aria-hidden="true" /> Submission Form PDF
+              <FileDown aria-hidden="true" /> Submission Form PDF
             </UiButton>
           </div>
         </li>

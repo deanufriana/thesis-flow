@@ -53,7 +53,7 @@ async function openGuidanceCard() {
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
+  <div class="max-w-4xl space-y-6">
     <UiPageHeader
       :title="user?.name || 'Student Dashboard'"
       :eyebrow="`${user?.identityNumber || ''}${user?.concentrationName ? ' · ' + user.concentrationName : ''}`"
@@ -66,7 +66,7 @@ async function openGuidanceCard() {
         <dd class="mt-1">
           <NuxtLink
             to="/student/ideas"
-            class="text-xl font-semibold tabular-nums hover:text-primary underline-offset-4 hover:underline"
+            class="text-xl font-semibold tabular-nums hover:text-primary hover:underline"
           >
             {{ ideasData?.items?.length ?? 0 }}
           </NuxtLink>
@@ -84,7 +84,7 @@ async function openGuidanceCard() {
       <div class="pl-4">
         <dt class="text-xs text-muted-foreground">Upcoming Schedules</dt>
         <dd class="mt-1 text-xl font-semibold tabular-nums">
-          <a href="#upcoming-schedule" class="hover:text-primary underline-offset-4 hover:underline">
+          <a href="#upcoming-schedule" class="hover:text-primary hover:underline">
             {{ schedulesData?.items?.length ?? 0 }}
           </a>
         </dd>
@@ -94,14 +94,14 @@ async function openGuidanceCard() {
     <!-- Primary Focus -->
     <section v-if="activeThesis" class="space-y-4 border-b pb-8">
       <p class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Active Thesis</p>
-      <h2 class="font-serif text-xl font-semibold leading-snug max-w-2xl">{{ activeThesis.title }}</h2>
+      <h2 class="max-w-2xl font-serif text-xl font-semibold leading-snug">{{ activeThesis.title }}</h2>
       <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">{{ activeThesis.abstract }}</p>
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <UiButton to="/student/thesis">
-          Open Thesis Workspace <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          Open Thesis Workspace <ArrowRight aria-hidden="true" />
         </UiButton>
         <UiButton variant="outline" @click="openGuidanceCard">
-          <FileDown class="h-4 w-4" aria-hidden="true" />
+          <FileDown aria-hidden="true" />
           Guidance Card PDF
         </UiButton>
       </div>
@@ -113,21 +113,23 @@ async function openGuidanceCard() {
         Submit a thesis idea proposal to be reviewed by your Program Head.
       </p>
       <UiButton to="/student/ideas">
-        Submit Thesis Idea <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        Submit Thesis Idea <ArrowRight aria-hidden="true" />
       </UiButton>
     </section>
 
-    <!-- Secondary 2-column content eliminating dead whitespace -->
+    <!-- Secondary 2-column content -->
     <div class="grid gap-8 md:grid-cols-2">
       <section id="upcoming-schedule" class="space-y-3">
         <h2 class="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground">
           Upcoming Schedule
         </h2>
-        <p v-if="!schedulesData?.items?.length" class="border-t pt-4 text-sm text-muted-foreground">
-          No proposal seminars or defenses scheduled yet.
-        </p>
+        <EmptyState
+          v-if="!schedulesData?.items?.length"
+          title="No upcoming schedules"
+          description="Proposal seminars and defenses will appear here."
+        />
         <ul v-else class="divide-y border-t border-b">
-          <li v-for="s in schedulesData.items" :key="s.id" class="py-3.5 space-y-1.5">
+          <li v-for="s in schedulesData.items" :key="s.id" class="space-y-1.5 py-3.5">
             <div class="flex items-start justify-between gap-2">
               <p class="text-sm font-medium">{{ s.title }}</p>
               <UiStatusBadge :status="s.type" />
@@ -148,44 +150,23 @@ async function openGuidanceCard() {
         <h2 class="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground">
           Quick Actions
         </h2>
-        <ul class="divide-y border-t border-b text-sm">
-          <li>
-            <NuxtLink
-              to="/student/ideas"
-              class="flex items-center justify-between py-3.5 px-2 -mx-2 rounded-md hover:bg-muted/60 transition-colors"
-            >
-              <div>
-                <p class="font-medium">Thesis Ideas &amp; History</p>
-                <p class="text-xs text-muted-foreground mt-0.5">Review feedback and download submission forms.</p>
-              </div>
-              <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink
-              to="/student/thesis"
-              class="flex items-center justify-between py-3.5 px-2 -mx-2 rounded-md hover:bg-muted/60 transition-colors"
-            >
-              <div>
-                <p class="font-medium">Upload Draft or Revision</p>
-                <p class="text-xs text-muted-foreground mt-0.5">Submit versioned PDFs to your advisors.</p>
-              </div>
-              <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink
-              to="/notifications"
-              class="flex items-center justify-between py-3.5 px-2 -mx-2 rounded-md hover:bg-muted/60 transition-colors"
-            >
-              <div>
-                <p class="font-medium">Notifications Inbox</p>
-                <p class="text-xs text-muted-foreground mt-0.5">Read guidance notes and schedule updates.</p>
-              </div>
-              <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
-            </NuxtLink>
-          </li>
-        </ul>
+        <div class="divide-y border-t border-b">
+          <ListRow
+            to="/student/ideas"
+            title="Thesis Ideas & History"
+            description="Review feedback and download submission forms."
+          />
+          <ListRow
+            to="/student/thesis"
+            title="Upload Draft or Revision"
+            description="Submit versioned PDFs to your advisors."
+          />
+          <ListRow
+            to="/notifications"
+            title="Notifications Inbox"
+            description="Read guidance notes and schedule updates."
+          />
+        </div>
       </section>
     </div>
   </div>

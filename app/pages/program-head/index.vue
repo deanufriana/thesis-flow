@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight } from 'lucide-vue-next'
+import { Lightbulb } from 'lucide-vue-next'
 import { useCurrentUser } from '~/composables/useCurrentUser'
 
 definePageMeta({ middleware: 'auth' })
@@ -15,7 +15,7 @@ const pendingIdeas = computed(() => (ideas.value?.items || []).filter((i) => i.s
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
+  <div class="max-w-4xl space-y-6">
     <UiPageHeader
       :title="user?.name || 'Program Head'"
       eyebrow="Program Head"
@@ -47,31 +47,37 @@ const pendingIdeas = computed(() => (ideas.value?.items || []).filter((i) => i.s
     <section class="space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-semibold">Needs your review</h2>
-        <NuxtLink to="/program-head/ideas" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-          Review queue <ArrowRight class="h-3 w-3" aria-hidden="true" />
-        </NuxtLink>
+        <UiButton variant="link" size="sm" to="/program-head/ideas">Review queue</UiButton>
       </div>
-      <p v-if="!pendingIdeas.length" class="border-t py-6 text-sm text-muted-foreground">
-        No pending thesis ideas awaiting review.
-      </p>
-      <ul v-else class="divide-y border-t border-b">
-        <li v-for="idea in pendingIdeas" :key="idea.id" class="flex items-center justify-between gap-4 py-3.5">
-          <div class="min-w-0">
-            <p class="truncate text-sm font-medium">{{ idea.title }}</p>
-            <p class="text-xs text-muted-foreground mt-0.5">{{ idea.studentName }} · {{ idea.studentIdNumber }}</p>
-          </div>
-          <UiButton to="/program-head/ideas" variant="outline" size="sm">Review</UiButton>
-        </li>
-      </ul>
+      <EmptyState
+        v-if="!pendingIdeas.length"
+        title="No pending thesis ideas"
+        description="New student proposals will appear here for review."
+      >
+        <template #icon><Lightbulb /></template>
+      </EmptyState>
+      <div v-else class="divide-y border-t border-b">
+        <ListRow
+          v-for="idea in pendingIdeas"
+          :key="idea.id"
+          to="/program-head/ideas"
+          :title="idea.title"
+        >
+          <template #meta>
+            <p class="mt-0.5 text-xs text-muted-foreground">
+              {{ idea.studentName }} · {{ idea.studentIdNumber }}
+            </p>
+          </template>
+          <template #trailing>
+            <UiStatusBadge status="PENDING" />
+          </template>
+        </ListRow>
+      </div>
     </section>
 
-    <div class="flex flex-wrap gap-6 pt-2 text-sm">
-      <NuxtLink to="/program-head/schedules" class="font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground">
-        Manage Schedules
-      </NuxtLink>
-      <NuxtLink to="/program-head/archive" class="font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground">
-        Alumni Archive
-      </NuxtLink>
+    <div class="flex flex-wrap gap-2 pt-2">
+      <UiButton variant="outline" size="sm" to="/program-head/schedules">Manage Schedules</UiButton>
+      <UiButton variant="outline" size="sm" to="/program-head/archive">Alumni Archive</UiButton>
     </div>
   </div>
 </template>

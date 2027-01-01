@@ -115,7 +115,7 @@ function downloadDocument(doc: any) {
 
 <template>
   <div v-if="detail?.thesis" class="grid gap-10 lg:grid-cols-12">
-    <div class="lg:col-span-8 space-y-8 min-w-0">
+    <div class="min-w-0 space-y-8 lg:col-span-8">
       <header class="space-y-3">
         <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <UiStatusBadge :status="detail.thesis.stage" />
@@ -126,7 +126,7 @@ function downloadDocument(doc: any) {
         <h1
           id="page-heading"
           tabindex="-1"
-          class="font-serif text-2xl sm:text-3xl font-semibold leading-snug tracking-tight outline-none"
+          class="font-serif text-2xl font-semibold leading-snug tracking-tight outline-none sm:text-3xl"
         >
           {{ detail.thesis.title }}
         </h1>
@@ -137,11 +137,11 @@ function downloadDocument(doc: any) {
         <h2 class="text-sm font-semibold">Record Guidance Note</h2>
         <form class="space-y-3" @submit.prevent="addGuidance">
           <div class="max-w-[200px] space-y-1">
-            <label for="meeting-date" class="block text-xs font-medium text-foreground">Meeting Date</label>
+            <UiLabel for="meeting-date">Meeting Date</UiLabel>
             <UiInput id="meeting-date" v-model="meetingDate" type="date" required />
           </div>
           <div class="space-y-1">
-            <label for="guidance-note" class="block text-xs font-medium text-foreground">Consultation Note</label>
+            <UiLabel for="guidance-note">Consultation Note</UiLabel>
             <UiTextarea
               id="guidance-note"
               v-model="guidanceNote"
@@ -162,71 +162,89 @@ function downloadDocument(doc: any) {
         </div>
         <p v-if="!detail.guidanceLogs.length" class="text-sm text-muted-foreground">No guidance logs yet.</p>
         <ol v-else class="divide-y border-b">
-          <li v-for="log in detail.guidanceLogs" :key="log.id" class="py-4 space-y-1">
+          <li v-for="log in detail.guidanceLogs" :key="log.id" class="space-y-1 py-4">
             <div class="flex justify-between text-xs">
               <span class="font-medium text-foreground">{{ log.lecturerName }}</span>
               <span class="font-mono text-muted-foreground tabular-nums">{{ formatDate(log.meetingDate) }}</span>
             </div>
-            <p class="max-w-prose text-sm text-muted-foreground leading-relaxed">{{ log.note }}</p>
+            <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">{{ log.note }}</p>
           </li>
         </ol>
       </section>
 
       <section class="space-y-3">
         <h2 class="text-sm font-semibold">Submitted Documents</h2>
-        <ul class="divide-y border-t border-b text-sm">
-          <li v-if="!detail.documents.length" class="py-6 text-center text-muted-foreground">No documents uploaded.</li>
-          <li v-for="doc in detail.documents" :key="doc.id" class="flex items-center justify-between gap-3 py-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <UiStatusBadge :status="doc.docType" />
-                <span class="font-mono text-xs tabular-nums">v{{ doc.version }}</span>
-                <span class="truncate font-medium">{{ doc.originalName }}</span>
-              </div>
-              <p v-if="doc.note" class="mt-0.5 text-xs text-muted-foreground">{{ doc.note }}</p>
-            </div>
-            <UiButton
-              v-if="isDemo"
-              variant="outline"
-              size="icon"
-              :aria-label="`Download ${doc.originalName}`"
-              @click="downloadDocument(doc)"
-            >
-              <Download class="h-3.5 w-3.5" aria-hidden="true" />
-            </UiButton>
-            <UiButton
-              v-else
-              :href="apiHref(`/api/theses/${thesisId}/documents/${doc.id}/download`)"
-              variant="outline"
-              size="icon"
-              :aria-label="`Download ${doc.originalName}`"
-            >
-              <Download class="h-3.5 w-3.5" aria-hidden="true" />
-            </UiButton>
-          </li>
-        </ul>
+        <div class="border-t border-b">
+          <UiTable>
+            <UiTableCaption>Documents submitted for this thesis</UiTableCaption>
+            <UiTableHeader>
+              <UiTableRow>
+                <UiTableHead>Document</UiTableHead>
+                <UiTableHead>Version</UiTableHead>
+                <UiTableHead class="text-right">Action</UiTableHead>
+              </UiTableRow>
+            </UiTableHeader>
+            <UiTableBody>
+              <UiTableRow v-if="!detail.documents.length">
+                <UiTableCell colspan="3" class="py-6 text-center text-muted-foreground">
+                  No documents uploaded.
+                </UiTableCell>
+              </UiTableRow>
+              <UiTableRow v-for="doc in detail.documents" :key="doc.id">
+                <UiTableCell>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <UiStatusBadge :status="doc.docType" />
+                    <span class="truncate font-medium">{{ doc.originalName }}</span>
+                  </div>
+                  <p v-if="doc.note" class="mt-0.5 text-xs text-muted-foreground">{{ doc.note }}</p>
+                </UiTableCell>
+                <UiTableCell class="font-mono text-xs tabular-nums">v{{ doc.version }}</UiTableCell>
+                <UiTableCell class="text-right">
+                  <UiButton
+                    v-if="isDemo"
+                    variant="outline"
+                    size="icon"
+                    :aria-label="`Download ${doc.originalName}`"
+                    @click="downloadDocument(doc)"
+                  >
+                    <Download aria-hidden="true" />
+                  </UiButton>
+                  <UiButton
+                    v-else
+                    :href="apiHref(`/api/theses/${thesisId}/documents/${doc.id}/download`)"
+                    variant="outline"
+                    size="icon"
+                    :aria-label="`Download ${doc.originalName}`"
+                  >
+                    <Download aria-hidden="true" />
+                  </UiButton>
+                </UiTableCell>
+              </UiTableRow>
+            </UiTableBody>
+          </UiTable>
+        </div>
       </section>
     </div>
 
     <!-- Sticky Right Rail -->
-    <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-[72px] lg:self-start">
-      <UiButton variant="outline" class="w-full" @click="openGuidanceCard">
-        <FileDown class="h-4 w-4" aria-hidden="true" /> Guidance Card PDF
+    <aside class="space-y-6 lg:sticky lg:top-[72px] lg:col-span-4 lg:self-start">
+      <UiButton variant="outline" block @click="openGuidanceCard">
+        <FileDown aria-hidden="true" /> Guidance Card PDF
       </UiButton>
 
       <section v-if="isMyAssignment" class="space-y-3 border-t pt-5">
         <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Advisor Sign-off</h3>
         <div class="space-y-2">
-          <UiButton size="sm" class="w-full justify-start" @click="decide('PROPOSAL', 'APPROVED')">
-            <Check class="h-3.5 w-3.5" aria-hidden="true" /> Approve Proposal
+          <UiButton size="sm" block align="start" @click="decide('PROPOSAL', 'APPROVED')">
+            <Check aria-hidden="true" /> Approve Proposal
           </UiButton>
-          <UiButton variant="outline" size="sm" class="w-full justify-start" @click="decide('PROPOSAL', 'REVISION')">
+          <UiButton variant="outline" size="sm" block align="start" @click="decide('PROPOSAL', 'REVISION')">
             Request Proposal Revision
           </UiButton>
-          <UiButton size="sm" class="w-full justify-start mt-2" @click="decide('THESIS', 'APPROVED')">
-            <Check class="h-3.5 w-3.5" aria-hidden="true" /> Approve Final Thesis
+          <UiButton size="sm" block align="start" @click="decide('THESIS', 'APPROVED')">
+            <Check aria-hidden="true" /> Approve Final Thesis
           </UiButton>
-          <UiButton variant="outline" size="sm" class="w-full justify-start" @click="decide('THESIS', 'REVISION')">
+          <UiButton variant="outline" size="sm" block align="start" @click="decide('THESIS', 'REVISION')">
             Request Thesis Revision
           </UiButton>
         </div>
@@ -236,17 +254,17 @@ function downloadDocument(doc: any) {
         <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Final Grade</h3>
         <p class="text-xs text-muted-foreground">Marks the thesis completed and promotes the student to Alumni.</p>
         <form class="flex items-end gap-2" @submit.prevent="submitGrade">
-          <div class="space-y-1">
-            <label for="final-score" class="block text-xs font-medium text-foreground">Score (0–100)</label>
-            <UiInput id="final-score" v-model="score" type="number" min="0" max="100" step="0.5" class="w-24 tabular-nums" required />
+          <div class="w-24 space-y-1">
+            <UiLabel for="final-score">Score (0–100)</UiLabel>
+            <UiInput id="final-score" v-model="score" type="number" min="0" max="100" step="0.5" required />
           </div>
-          <UiButton type="submit" size="sm" class="flex-1">Publish Grade</UiButton>
+          <UiButton type="submit" size="sm">Publish Grade</UiButton>
         </form>
       </section>
 
       <section class="space-y-2.5 border-t pt-5">
         <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Advisors</h3>
-        <div v-for="s in detail.supervisors" :key="s.id" class="text-xs space-y-1.5">
+        <div v-for="s in detail.supervisors" :key="s.id" class="space-y-1.5 text-xs">
           <p class="font-medium text-foreground">{{ s.position }}. {{ s.lecturerName }}</p>
           <div class="flex flex-wrap gap-2">
             <UiStatusBadge :status="s.proposalStatus" />

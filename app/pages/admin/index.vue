@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ArrowRight } from 'lucide-vue-next'
-
 definePageMeta({ middleware: 'auth' })
 
 const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await Promise.all([
@@ -11,7 +9,7 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
+  <div class="max-w-4xl space-y-6">
     <UiPageHeader
       title="System Overview"
       eyebrow="Administration"
@@ -29,12 +27,11 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
       <div class="px-4">
         <dt class="text-xs text-muted-foreground">Pending Approvals</dt>
         <dd class="mt-1">
-          <NuxtLink
-            to="/admin/users"
-            class="text-xl font-semibold tabular-nums text-[#8A5A12] dark:text-amber-400 hover:underline"
-          >
-            {{ pendingData?.total ?? 0 }}
-          </NuxtLink>
+          <UiBadge variant="warning" class="px-2 py-0.5 text-base font-semibold tabular-nums">
+            <NuxtLink to="/admin/users">
+              {{ pendingData?.total ?? 0 }}
+            </NuxtLink>
+          </UiBadge>
         </dd>
       </div>
       <div class="pl-4">
@@ -47,34 +44,22 @@ const [{ data: usersData }, { data: pendingData }, { data: deptsData }] = await 
       </div>
     </dl>
 
-    <ul class="divide-y border-b">
-      <li>
-        <NuxtLink to="/admin/users" class="flex items-center justify-between py-4 hover:bg-muted/60 px-2 -mx-2 rounded-md">
-          <div>
-            <p class="text-sm font-semibold">Users &amp; Approvals</p>
-            <p class="text-xs text-muted-foreground mt-0.5">Approve student registrations, add lecturers, send password setup links.</p>
-          </div>
-          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
-        </NuxtLink>
-      </li>
-      <li>
-        <NuxtLink to="/admin/departments" class="flex items-center justify-between py-4 hover:bg-muted/60 px-2 -mx-2 rounded-md">
-          <div>
-            <p class="text-sm font-semibold">Departments &amp; Programs</p>
-            <p class="text-xs text-muted-foreground mt-0.5">Configure departments, concentrations, and assign Program Heads.</p>
-          </div>
-          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
-        </NuxtLink>
-      </li>
-      <li>
-        <NuxtLink to="/admin/settings" class="flex items-center justify-between py-4 hover:bg-muted/60 px-2 -mx-2 rounded-md">
-          <div>
-            <p class="text-sm font-semibold">Institution Settings</p>
-            <p class="text-xs text-muted-foreground mt-0.5">Customize PDF headers, academic year, address, and timezone.</p>
-          </div>
-          <ArrowRight class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
-        </NuxtLink>
-      </li>
-    </ul>
+    <div class="divide-y border-b">
+      <ListRow
+        to="/admin/users"
+        title="Users & Approvals"
+        description="Approve student registrations, add lecturers, send password setup links."
+      />
+      <ListRow
+        to="/admin/departments"
+        title="Departments & Programs"
+        description="Configure departments, concentrations, and assign Program Heads."
+      />
+      <ListRow
+        to="/admin/settings"
+        title="Institution Settings"
+        description="Customize PDF headers, academic year, address, and timezone."
+      />
+    </div>
   </div>
 </template>

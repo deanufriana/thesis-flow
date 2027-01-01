@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight } from 'lucide-vue-next'
+import { BookOpen } from 'lucide-vue-next'
 import { useCurrentUser } from '~/composables/useCurrentUser'
 
 definePageMeta({ middleware: 'auth' })
@@ -12,13 +12,13 @@ const [{ data: thesesData }, { data: schedulesData }] = await Promise.all([
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
+  <div class="max-w-4xl space-y-6">
     <UiPageHeader
       :title="user?.name || 'Lecturer Dashboard'"
       eyebrow="Lecturer Workspace"
     />
 
-    <dl class="grid grid-cols-2 divide-x border-b pb-6 text-sm max-w-md">
+    <dl class="grid max-w-md grid-cols-2 divide-x border-b pb-6 text-sm">
       <div class="pr-6">
         <dt class="text-xs text-muted-foreground">Supervised Theses</dt>
         <dd class="mt-1 text-xl font-semibold tabular-nums">{{ thesesData?.items?.length ?? 0 }}</dd>
@@ -32,29 +32,32 @@ const [{ data: thesesData }, { data: schedulesData }] = await Promise.all([
     <section class="space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-semibold">Supervised Theses</h2>
-        <NuxtLink to="/lecturer/theses" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-          View all <ArrowRight class="h-3 w-3" aria-hidden="true" />
-        </NuxtLink>
+        <UiButton variant="link" size="sm" to="/lecturer/theses">View all</UiButton>
       </div>
-      <p v-if="!thesesData?.items?.length" class="border-t py-8 text-sm text-muted-foreground">
-        No supervised theses assigned yet.
-      </p>
-      <ul v-else class="divide-y border-t border-b">
-        <li v-for="t in thesesData.items.slice(0, 6)" :key="t.id">
-          <NuxtLink
-            :to="`/lecturer/theses/${t.id}`"
-            class="flex items-center justify-between gap-4 py-3.5 hover:bg-muted/60 px-2 -mx-2 rounded-md transition-colors"
-          >
-            <div class="min-w-0">
-              <p class="truncate font-medium text-sm">{{ t.title }}</p>
-              <p class="text-xs text-muted-foreground mt-0.5">
-                {{ t.studentName }} · <span class="font-mono tabular-nums">{{ t.studentIdNumber }}</span>
-              </p>
-            </div>
+      <EmptyState
+        v-if="!thesesData?.items?.length"
+        title="No supervised theses yet"
+        description="Theses assigned to you will appear here."
+      >
+        <template #icon><BookOpen /></template>
+      </EmptyState>
+      <div v-else class="divide-y border-t border-b">
+        <ListRow
+          v-for="t in thesesData.items.slice(0, 6)"
+          :key="t.id"
+          :to="`/lecturer/theses/${t.id}`"
+          :title="t.title"
+        >
+          <template #meta>
+            <p class="mt-0.5 text-xs text-muted-foreground">
+              {{ t.studentName }} · <span class="font-mono tabular-nums">{{ t.studentIdNumber }}</span>
+            </p>
+          </template>
+          <template #trailing>
             <UiStatusBadge :status="t.stage" />
-          </NuxtLink>
-        </li>
-      </ul>
+          </template>
+        </ListRow>
+      </div>
     </section>
   </div>
 </template>

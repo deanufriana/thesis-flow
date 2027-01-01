@@ -19,22 +19,22 @@ const { toasts, dismiss } = useToast()
         <div
           v-for="t in toasts"
           :key="t.id"
-          class="pointer-events-auto flex items-start gap-3 rounded-lg border bg-card p-3.5 shadow-lg"
+          class="pointer-events-auto flex items-start gap-3 rounded-lg border bg-background p-4 pr-2 text-foreground shadow-lg"
           :class="{
-            'border-emerald-500/40': t.variant === 'success',
+            'border-success/40': t.variant === 'success',
             'border-destructive/40': t.variant === 'error',
           }"
         >
-          <CheckCircle2 v-if="t.variant === 'success'" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-          <XCircle v-else-if="t.variant === 'error'" class="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-          <Info v-else class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <CheckCircle2 v-if="t.variant === 'success'" class="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+          <XCircle v-else-if="t.variant === 'error'" class="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+          <Info v-else class="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <div class="min-w-0 flex-1 text-sm">
-            <p class="font-medium leading-tight">{{ t.title }}</p>
-            <p v-if="t.description" class="mt-0.5 text-xs text-muted-foreground">{{ t.description }}</p>
+            <p class="font-semibold leading-tight">{{ t.title }}</p>
+            <p v-if="t.description" class="mt-1 text-xs text-muted-foreground">{{ t.description }}</p>
           </div>
-          <button class="rounded p-0.5 text-muted-foreground hover:text-foreground" @click="dismiss(t.id)">
-            <X class="h-4 w-4" />
-          </button>
+          <UiButton variant="ghost" size="icon-sm" aria-label="Dismiss" @click="dismiss(t.id)">
+            <X aria-hidden="true" />
+          </UiButton>
         </div>
       </TransitionGroup>
     </div>

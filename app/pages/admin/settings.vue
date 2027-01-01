@@ -38,38 +38,42 @@ async function saveSettings() {
       subtitle="These values populate server-generated PDF headers, guidance cards, and verification pages."
     />
 
-    <form class="space-y-5" @submit.prevent="saveSettings">
-      <div class="space-y-1.5">
-        <label for="inst-name" class="block text-xs font-medium text-foreground">University / Institution Name</label>
-        <UiInput id="inst-name" v-model="form.name" required />
-      </div>
-      <div class="space-y-1.5">
-        <label for="inst-faculty" class="block text-xs font-medium text-foreground">Faculty / School</label>
-        <UiInput id="inst-faculty" v-model="form.faculty" required />
-      </div>
-      <div class="space-y-1.5">
-        <label for="inst-address" class="block text-xs font-medium text-foreground">Address</label>
-        <UiInput id="inst-address" v-model="form.address" required />
-      </div>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <div class="space-y-1.5">
-          <label for="inst-year" class="block text-xs font-medium text-foreground">Academic Year</label>
-          <UiInput id="inst-year" v-model="form.academicYear" placeholder="2026/2027" required />
-        </div>
-        <div class="space-y-1.5">
-          <label for="inst-city" class="block text-xs font-medium text-foreground">City</label>
-          <UiInput id="inst-city" v-model="form.city" required />
-        </div>
-        <div class="space-y-1.5">
-          <label for="inst-tz" class="block text-xs font-medium text-foreground">Timezone</label>
-          <UiInput id="inst-tz" v-model="form.timezone" required />
-        </div>
-      </div>
-      <div class="pt-2">
-        <UiButton type="submit" :disabled="saving">
-          {{ saving ? 'Saving...' : 'Save Settings' }}
-        </UiButton>
-      </div>
-    </form>
+    <UiCard>
+      <UiCardContent no-header>
+        <form class="space-y-5" @submit.prevent="saveSettings">
+          <div class="space-y-1.5">
+            <UiLabel for="inst-name">University / Institution Name</UiLabel>
+            <UiInput id="inst-name" v-model="form.name" required />
+          </div>
+          <div class="space-y-1.5">
+            <UiLabel for="inst-faculty">Faculty / School</UiLabel>
+            <UiInput id="inst-faculty" v-model="form.faculty" required />
+          </div>
+          <div class="space-y-1.5">
+            <UiLabel for="inst-address">Address</UiLabel>
+            <UiInput id="inst-address" v-model="form.address" required />
+          </div>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="space-y-1.5">
+              <UiLabel for="inst-year">Academic Year</UiLabel>
+              <UiInput id="inst-year" v-model="form.academicYear" placeholder="2026/2027" required />
+            </div>
+            <div class="space-y-1.5">
+              <UiLabel for="inst-city">City</UiLabel>
+              <UiInput id="inst-city" v-model="form.city" required />
+            </div>
+            <div class="space-y-1.5">
+              <UiLabel for="inst-tz">Timezone</UiLabel>
+              <UiInput id="inst-tz" v-model="form.timezone" required />
+            </div>
+          </div>
+          <div class="pt-2">
+            <UiButton type="submit" :disabled="saving">
+              {{ saving ? 'Saving...' : 'Save Settings' }}
+            </UiButton>
+          </div>
+        </form>
+      </UiCardContent>
+    </UiCard>
   </div>
 </template>

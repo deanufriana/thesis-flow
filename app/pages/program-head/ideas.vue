@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Lightbulb } from 'lucide-vue-next'
 import { useToast } from '~/composables/useToast'
 import { formatDate } from '~/utils/format'
 
@@ -28,6 +29,20 @@ function getState(id: string) {
     selected[id] = { sup1: '', sup2: '', note: '' }
   }
   return selected[id]
+}
+
+const primaryAdvisorOptions = computed(() => [
+  { value: '', label: 'Select Primary Advisor' },
+  ...(lecturers.value?.items || []).map((l) => ({ value: l.id, label: l.name })),
+])
+
+function coAdvisorOptions(ideaId: string) {
+  return [
+    { value: '', label: 'Select Co-Advisor' },
+    ...(lecturers.value?.items || [])
+      .filter((x) => x.id !== getState(ideaId).sup1)
+      .map((l) => ({ value: l.id, label: l.name })),
+  ]
 }
 
 async function review(ideaId: string, decision: 'APPROVED' | 'REJECTED' | 'REVISION') {
@@ -62,12 +77,16 @@ async function review(ideaId: string, decision: 'APPROVED' | 'REJECTED' | 'REVIS
       subtitle="Approve student proposals and assign two advisors atomically. Rejected ideas stay in history."
     />
 
-    <p v-if="!ideas?.items?.length" class="border-t border-b py-10 text-center text-sm text-muted-foreground">
-      No thesis ideas in your program yet.
-    </p>
+    <EmptyState
+      v-if="!ideas?.items?.length"
+      title="No thesis ideas in your program yet"
+      description="Student proposals for your program will appear here."
+    >
+      <template #icon><Lightbulb /></template>
+    </EmptyState>
 
     <ul v-else class="divide-y border-b">
-      <li v-for="idea in ideas.items" :key="idea.id" class="py-6 space-y-4">
+      <li v-for="idea in ideas.items" :key="idea.id" class="space-y-4 py-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
             <h2 class="font-serif text-lg font-semibold leading-snug">{{ idea.title }}</h2>
@@ -82,44 +101,42 @@ async function review(ideaId: string, decision: 'APPROVED' | 'REJECTED' | 'REVIS
 
         <blockquote
           v-if="idea.reviewNote && idea.status === 'APPROVED'"
-          class="border-l-2 border-primary/50 pl-3.5 py-0.5 text-xs text-foreground/90"
+          class="border-l-2 border-primary/50 py-0.5 pl-3.5 text-xs text-foreground/90"
         >
           <span class="font-medium">Reviewer note:</span> {{ idea.reviewNote }}
         </blockquote>
 
-        <div v-if="idea.status !== 'APPROVED'" class="rounded-lg border bg-sidebar/60 p-4 space-y-3">
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div class="space-y-1">
-              <label :for="`sup1-${idea.id}`" class="block text-xs font-medium text-foreground">Primary Advisor</label>
-              <UiSelect :id="`sup1-${idea.id}`" v-model="getState(idea.id).sup1">
-                <option value="">Select Primary Advisor</option>
-                <option v-for="l in lecturers?.items || []" :key="l.id" :value="l.id">{{ l.name }}</option>
-              </UiSelect>
+        <UiCard v-if="idea.status !== 'APPROVED'">
+          <UiCardContent no-header class="space-y-3">
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="space-y-1">
+                <UiLabel :for="`sup1-${idea.id}`">Primary Advisor</UiLabel>
+                <UiSelect
+                  :id="`sup1-${idea.id}`"
+                  v-model="getState(idea.id).sup1"
+                  :options="primaryAdvisorOptions"
+                />
+              </div>
+              <div class="space-y-1">
+                <UiLabel :for="`sup2-${idea.id}`">Co-Advisor</UiLabel>
+                <UiSelect
+                  :id="`sup2-${idea.id}`"
+                  v-model="getState(idea.id).sup2"
+                  :options="coAdvisorOptions(idea.id)"
+                />
+              </div>
             </div>
             <div class="space-y-1">
-              <label :for="`sup2-${idea.id}`" class="block text-xs font-medium text-foreground">Co-Advisor</label>
-              <UiSelect :id="`sup2-${idea.id}`" v-model="getState(idea.id).sup2">
-                <option value="">Select Co-Advisor</option>
-                <option
-                  v-for="l in (lecturers?.items || []).filter((x) => x.id !== getState(idea.id).sup1)"
-                  :key="l.id"
-                  :value="l.id"
-                >
-                  {{ l.name }}
-                </option>
-              </UiSelect>
+              <UiLabel :for="`note-${idea.id}`">Review Note (optional)</UiLabel>
+              <UiInput :id="`note-${idea.id}`" v-model="getState(idea.id).note" placeholder="Feedback or revision guidance..." />
             </div>
-          </div>
-          <div class="space-y-1">
-            <label :for="`note-${idea.id}`" class="block text-xs font-medium text-foreground">Review Note (optional)</label>
-            <UiInput :id="`note-${idea.id}`" v-model="getState(idea.id).note" placeholder="Feedback or revision guidance..." />
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <UiButton size="sm" @click="review(idea.id, 'APPROVED')">Approve &amp; Assign Advisors</UiButton>
-            <UiButton variant="outline" size="sm" @click="review(idea.id, 'REVISION')">Request Revision</UiButton>
-            <UiButton variant="destructive" size="sm" @click="review(idea.id, 'REJECTED')">Reject</UiButton>
-          </div>
-        </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <UiButton size="sm" @click="review(idea.id, 'APPROVED')">Approve &amp; Assign Advisors</UiButton>
+              <UiButton variant="outline" size="sm" @click="review(idea.id, 'REVISION')">Request Revision</UiButton>
+              <UiButton variant="destructive" size="sm" @click="review(idea.id, 'REJECTED')">Reject</UiButton>
+            </div>
+          </UiCardContent>
+        </UiCard>
       </li>
     </ul>
   </div>

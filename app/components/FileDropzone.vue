@@ -40,29 +40,25 @@ function onDrop(e: DragEvent) {
         accept="application/pdf"
         class="sr-only"
         @change="handleFiles(($event.target as HTMLInputElement).files)"
-      />
+      >
 
       <template v-if="file">
         <div class="flex w-full items-center justify-between gap-3 rounded-md bg-muted px-3 py-2 text-left text-sm">
           <div class="flex min-w-0 items-center gap-2.5">
-            <FileText class="h-5 w-5 shrink-0 text-primary" />
+            <FileText class="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <div class="min-w-0">
               <p class="truncate font-medium">{{ file.name }}</p>
               <p class="text-xs text-muted-foreground">{{ formatSize(file.size) }}</p>
             </div>
           </div>
-          <button
-            type="button"
-            class="rounded p-1 text-muted-foreground hover:bg-background hover:text-foreground"
-            @click.stop="file = null"
-          >
-            <X class="h-4 w-4" />
-          </button>
+          <UiButton variant="ghost" size="icon" aria-label="Remove file" @click.stop="file = null">
+            <X aria-hidden="true" />
+          </UiButton>
         </div>
       </template>
 
       <template v-else>
-        <UploadCloud class="h-7 w-7 text-muted-foreground" />
+        <UploadCloud class="h-7 w-7 text-muted-foreground" aria-hidden="true" />
         <p class="mt-2 text-sm font-medium">Drop PDF here or click to browse</p>
         <p class="mt-0.5 text-xs text-muted-foreground">Validated PDF documents up to 15 MB</p>
       </template>

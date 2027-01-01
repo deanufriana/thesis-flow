@@ -15,7 +15,7 @@ const workflow = [
 </script>
 
 <template>
-  <div class="min-h-screen bg-background text-foreground flex flex-col">
+  <div class="flex min-h-screen flex-col bg-background text-foreground">
     <!-- Minimal Header -->
     <header class="border-b">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
@@ -23,29 +23,24 @@ const workflow = [
           <GraduationCap class="h-4 w-4 text-primary" aria-hidden="true" />
           ThesisFlow
         </NuxtLink>
-        <nav aria-label="Primary" class="flex items-center gap-4">
+        <nav aria-label="Primary" class="flex items-center gap-2">
           <template v-if="user">
             <UiButton :to="homePath" size="sm">
-              Open Workspace <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+              Open Workspace <ArrowRight aria-hidden="true" />
             </UiButton>
           </template>
           <template v-else>
-            <NuxtLink
-              to="/register"
-              class="text-sm font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
-            >
-              Register
-            </NuxtLink>
+            <UiButton variant="link" to="/register" size="sm">Register</UiButton>
             <UiButton to="/login" size="sm">Sign in</UiButton>
           </template>
         </nav>
       </div>
     </header>
 
-    <!-- Split Editorial Hero (tightened so workflow strip is visible above the fold on 1280x720) -->
+    <!-- Split Editorial Hero -->
     <main class="mx-auto w-full max-w-5xl flex-1 px-6 py-12 md:py-16">
       <div class="grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-7 space-y-5">
+        <div class="space-y-5 lg:col-span-7">
           <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
             Academic Thesis Administration
           </p>
@@ -56,24 +51,19 @@ const workflow = [
             One calm workspace for students, advisors, and program heads to review proposals,
             keep a verified consultation log, schedule defenses, and issue QR-backed guidance cards.
           </p>
-          <div class="flex flex-wrap items-center gap-5 pt-1">
+          <div class="flex flex-wrap items-center gap-4 pt-1">
             <UiButton :to="user ? homePath : '/login'" size="lg">
               {{ user ? 'Open Workspace' : 'Sign in to Portal' }}
-              <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              <ArrowRight aria-hidden="true" />
             </UiButton>
-            <NuxtLink
-              to="/register"
-              class="text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors"
-            >
-              Student registration
-            </NuxtLink>
+            <UiButton variant="link" to="/register">Student registration</UiButton>
           </div>
         </div>
 
         <!-- Static Guidance Card Sheet Preview -->
         <div class="lg:col-span-5">
-          <div class="rounded-lg border bg-card p-6 space-y-5">
-            <div class="flex items-start justify-between gap-4 border-b pb-4">
+          <UiCard>
+            <UiCardHeader class="flex-row items-start justify-between gap-4 space-y-0 border-b">
               <div>
                 <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                   Official Guidance Card
@@ -83,47 +73,49 @@ const workflow = [
                 </p>
               </div>
               <div
-                class="flex h-12 w-12 shrink-0 items-center justify-center rounded border bg-muted text-foreground"
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border bg-muted text-foreground"
                 aria-hidden="true"
               >
                 <QrCode class="h-7 w-7" />
               </div>
-            </div>
+            </UiCardHeader>
 
-            <dl class="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <dt class="text-muted-foreground">Student</dt>
-                <dd class="mt-0.5 font-medium">Alya Pratama</dd>
-              </div>
-              <div>
-                <dt class="text-muted-foreground">Student ID</dt>
-                <dd class="mt-0.5 font-mono tabular-nums">STU-2026-001</dd>
-              </div>
-              <div>
-                <dt class="text-muted-foreground">Program</dt>
-                <dd class="mt-0.5">Software Engineering</dd>
-              </div>
-              <div>
-                <dt class="text-muted-foreground">Current Stage</dt>
-                <dd class="mt-0.5"><UiStatusBadge status="RESEARCH" /></dd>
-              </div>
-            </dl>
+            <UiCardContent class="space-y-5 pt-5">
+              <dl class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <dt class="text-muted-foreground">Student</dt>
+                  <dd class="mt-0.5 font-medium">Alya Pratama</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">Student ID</dt>
+                  <dd class="mt-0.5 font-mono tabular-nums">STU-2026-001</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">Program</dt>
+                  <dd class="mt-0.5">Software Engineering</dd>
+                </div>
+                <div>
+                  <dt class="text-muted-foreground">Current Stage</dt>
+                  <dd class="mt-0.5"><UiStatusBadge status="RESEARCH" /></dd>
+                </div>
+              </dl>
+            </UiCardContent>
 
-            <div class="border-t pt-4 space-y-2 text-xs">
-              <div class="flex items-center justify-between gap-2">
+            <UiCardFooter class="flex-col items-stretch space-y-2 border-t pt-4">
+              <div class="flex items-center justify-between gap-2 text-xs">
                 <span class="text-muted-foreground">Advisor 1 · Dr. Elena Rostova</span>
-                <span class="inline-flex items-center gap-1 font-medium text-[#1F5C3F] dark:text-emerald-400 whitespace-nowrap">
-                  <Check class="h-3.5 w-3.5" aria-hidden="true" /> Proposal approved
-                </span>
+                <UiBadge variant="success">
+                  <Check aria-hidden="true" /> Proposal approved
+                </UiBadge>
               </div>
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
                 <span class="text-muted-foreground">Advisor 2 · Prof. Marcus Vance</span>
-                <span class="inline-flex items-center gap-1 font-medium text-[#1F5C3F] dark:text-emerald-400 whitespace-nowrap">
-                  <Check class="h-3.5 w-3.5" aria-hidden="true" /> Proposal approved
-                </span>
+                <UiBadge variant="success">
+                  <Check aria-hidden="true" /> Proposal approved
+                </UiBadge>
               </div>
-            </div>
-          </div>
+            </UiCardFooter>
+          </UiCard>
         </div>
       </div>
 

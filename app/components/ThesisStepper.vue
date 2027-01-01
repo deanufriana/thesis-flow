@@ -38,11 +38,8 @@ const currentIndex = computed(() => stageOrder[stage] ?? 1)
             : 'text-muted-foreground',
       ]"
     >
-      <Check v-if="idx < currentIndex" class="h-3.5 w-3.5 text-[#1F5C3F] dark:text-emerald-400" />
-      <span
-        v-else-if="idx === currentIndex"
-        class="h-1.5 w-1.5 rounded-full bg-primary"
-      />
+      <Check v-if="idx < currentIndex" class="h-3.5 w-3.5 text-success" aria-hidden="true" />
+      <span v-else-if="idx === currentIndex" class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
       <span class="tabular-nums">{{ step.label }}</span>
     </li>
   </ol>

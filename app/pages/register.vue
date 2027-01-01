@@ -18,8 +18,16 @@ const form = reactive({
   concentrationId: '',
 })
 
+const departmentOptions = computed(() =>
+  (catalog.value?.departments || []).map((d) => ({ value: d.id, label: d.name })),
+)
+
 const filteredConcentrations = computed(() =>
   (catalog.value?.concentrations || []).filter((c) => c.departmentId === form.departmentId),
+)
+
+const concentrationOptions = computed(() =>
+  filteredConcentrations.value.map((c) => ({ value: c.id, label: c.name })),
 )
 
 watch(
@@ -53,135 +61,127 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <UiCard class="p-6">
-    <h1 class="font-serif text-xl font-semibold tracking-tight">Student Registration</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Submit your details for administrator verification.
-    </p>
+  <UiCard>
+    <UiCardHeader>
+      <UiCardTitle>Student Registration</UiCardTitle>
+      <UiCardDescription>Submit your details for administrator verification.</UiCardDescription>
+    </UiCardHeader>
 
-    <div v-if="successMsg" class="mt-6 space-y-4">
-      <div
-        role="status"
-        class="rounded-md border border-[#D1E7DA] bg-[#EEF6F1] px-3 py-3 text-xs text-[#1F5C3F] dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
-      >
-        {{ successMsg }}
-      </div>
-      <UiButton to="/login" class="w-full">Back to Sign in</UiButton>
-    </div>
-
-    <form v-else class="mt-6 space-y-4" @submit.prevent="handleSubmit">
-      <div
-        v-if="errorMsg"
-        role="alert"
-        class="rounded-md border border-[#EBCACA] bg-[#FBEEEE] px-3 py-2 text-xs text-[#8F2323] dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
-      >
-        {{ errorMsg }}
+    <UiCardContent>
+      <div v-if="successMsg" class="space-y-4">
+        <UiAlert variant="success" role="status">
+          {{ successMsg }}
+        </UiAlert>
+        <UiButton to="/login" block>Back to Sign in</UiButton>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="block text-xs font-medium text-foreground" for="reg-id">Student ID</label>
-        <UiInput
-          id="reg-id"
-          v-model="form.identityNumber"
-          name="identityNumber"
-          autocapitalize="characters"
-          autocorrect="off"
-          spellcheck="false"
-          placeholder="STU-2026-002"
-          required
-        />
-      </div>
+      <form v-else class="space-y-4" @submit.prevent="handleSubmit">
+        <UiAlert v-if="errorMsg" variant="destructive">
+          {{ errorMsg }}
+        </UiAlert>
 
-      <div class="space-y-1.5">
-        <label class="block text-xs font-medium text-foreground" for="reg-name">Full Name</label>
-        <UiInput id="reg-name" v-model="form.name" name="name" autocomplete="name" placeholder="Jane Doe" required />
-      </div>
-
-      <div class="grid gap-3 sm:grid-cols-2">
         <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-foreground" for="reg-email">Email</label>
+          <UiLabel for="reg-id">Student ID</UiLabel>
           <UiInput
-            id="reg-email"
-            v-model="form.email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            autocapitalize="none"
+            id="reg-id"
+            v-model="form.identityNumber"
+            name="identityNumber"
+            autocapitalize="characters"
+            autocorrect="off"
             spellcheck="false"
-            placeholder="jane@university.edu"
+            placeholder="STU-2026-002"
             required
           />
         </div>
-        <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-foreground" for="reg-phone">Phone (optional)</label>
-          <UiInput id="reg-phone" v-model="form.phone" name="phone" type="tel" autocomplete="tel" placeholder="+62 812..." />
-        </div>
-      </div>
-
-      <div class="grid gap-3 sm:grid-cols-2">
-        <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-foreground" for="reg-dept">Department</label>
-          <UiSelect id="reg-dept" v-model="form.departmentId" name="departmentId" required>
-            <option value="" disabled>Select department</option>
-            <option v-for="d in catalog?.departments || []" :key="d.id" :value="d.id">
-              {{ d.name }}
-            </option>
-          </UiSelect>
-        </div>
 
         <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-foreground" for="reg-conc">Concentration</label>
-          <UiSelect
-            id="reg-conc"
-            v-model="form.concentrationId"
-            name="concentrationId"
-            required
-            :disabled="!form.departmentId"
-          >
-            <option value="" disabled>Select concentration</option>
-            <option v-for="c in filteredConcentrations" :key="c.id" :value="c.id">
-              {{ c.name }}
-            </option>
-          </UiSelect>
+          <UiLabel for="reg-name">Full Name</UiLabel>
+          <UiInput id="reg-name" v-model="form.name" name="name" autocomplete="name" placeholder="Jane Doe" required />
         </div>
-      </div>
 
-      <div class="space-y-1.5">
-        <label class="block text-xs font-medium text-foreground" for="reg-password">Password</label>
-        <p id="reg-password-hint" class="text-[11px] text-muted-foreground">Minimum 8 characters.</p>
-        <div class="relative">
-          <UiInput
-            id="reg-password"
-            v-model="form.password"
-            name="password"
-            :type="showPassword ? 'text' : 'password'"
-            autocomplete="new-password"
-            aria-describedby="reg-password-hint"
-            minlength="8"
-            class="pr-9"
-            required
-          />
-          <button
-            type="button"
-            :aria-label="showPassword ? 'Hide password' : 'Show password'"
-            :aria-pressed="showPassword"
-            class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
-            @click="showPassword = !showPassword"
-          >
-            <EyeOff v-if="showPassword" class="h-4 w-4" aria-hidden="true" />
-            <Eye v-else class="h-4 w-4" aria-hidden="true" />
-          </button>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="space-y-1.5">
+            <UiLabel for="reg-email">Email</UiLabel>
+            <UiInput
+              id="reg-email"
+              v-model="form.email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="jane@university.edu"
+              required
+            />
+          </div>
+          <div class="space-y-1.5">
+            <UiLabel for="reg-phone">Phone (optional)</UiLabel>
+            <UiInput id="reg-phone" v-model="form.phone" name="phone" type="tel" autocomplete="tel" placeholder="+62 812..." />
+          </div>
         </div>
-      </div>
 
-      <UiButton type="submit" class="w-full" :disabled="loading">
-        {{ loading ? 'Submitting...' : 'Submit Registration' }}
-      </UiButton>
-    </form>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="space-y-1.5">
+            <UiLabel for="reg-dept">Department</UiLabel>
+            <UiSelect
+              id="reg-dept"
+              v-model="form.departmentId"
+              :options="departmentOptions"
+              placeholder="Select department"
+              required
+            />
+          </div>
 
-    <p v-if="!successMsg" class="mt-5 text-center text-xs text-muted-foreground">
-      Already have an account?
-      <NuxtLink to="/login" class="font-medium text-foreground underline underline-offset-4">Sign in</NuxtLink>
-    </p>
+          <div class="space-y-1.5">
+            <UiLabel for="reg-conc">Concentration</UiLabel>
+            <UiSelect
+              id="reg-conc"
+              v-model="form.concentrationId"
+              :options="concentrationOptions"
+              placeholder="Select concentration"
+              :disabled="!form.departmentId"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <UiLabel for="reg-password">Password</UiLabel>
+          <p id="reg-password-hint" class="text-[11px] text-muted-foreground">Minimum 8 characters.</p>
+          <div class="relative">
+            <UiInput
+              id="reg-password"
+              v-model="form.password"
+              name="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="new-password"
+              aria-describedby="reg-password-hint"
+              minlength="8"
+              required
+            />
+            <UiButton
+              variant="ghost"
+              size="icon"
+              class="absolute right-0 top-0"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'"
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
+              <EyeOff v-if="showPassword" aria-hidden="true" />
+              <Eye v-else aria-hidden="true" />
+            </UiButton>
+          </div>
+        </div>
+
+        <UiButton type="submit" block :disabled="loading">
+          {{ loading ? 'Submitting...' : 'Submit Registration' }}
+        </UiButton>
+      </form>
+
+      <p v-if="!successMsg" class="mt-5 text-center text-xs text-muted-foreground">
+        Already have an account?
+        <NuxtLink to="/login" class="font-medium text-foreground underline underline-offset-4">Sign in</NuxtLink>
+      </p>
+    </UiCardContent>
   </UiCard>
 </template>

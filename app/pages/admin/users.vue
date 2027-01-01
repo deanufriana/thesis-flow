@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Plus, X } from 'lucide-vue-next'
+import { Plus, Users, X } from 'lucide-vue-next'
 import { useToast } from '~/composables/useToast'
 import { pluralize } from '~/utils/format'
 
 definePageMeta({ middleware: 'auth' })
 
 const toast = useToast()
-const roleFilter = ref('')
-const statusFilter = ref('')
+const roleFilter = ref('all')
+const statusFilter = ref('all')
 const search = ref('')
 
 const { data, refresh } = await useFetch<{
@@ -25,8 +25,8 @@ const { data, refresh } = await useFetch<{
   total: number
 }>('/api/admin/users', {
   query: computed(() => ({
-    role: roleFilter.value || undefined,
-    status: statusFilter.value || undefined,
+    role: roleFilter.value === 'all' ? undefined : roleFilter.value,
+    status: statusFilter.value === 'all' ? undefined : statusFilter.value,
     search: search.value || undefined,
     pageSize: 50,
   })),
@@ -36,6 +36,38 @@ const { data: catalog } = await useFetch<{
   departments: Array<{ id: string; name: string }>
   concentrations: Array<{ id: string; departmentId: string; name: string }>
 }>('/api/public/catalog')
+
+const roleFilterOptions = [
+  { value: 'all', label: 'All roles' },
+  { value: 'STUDENT', label: 'Students' },
+  { value: 'LECTURER', label: 'Lecturers' },
+  { value: 'ADMIN', label: 'Admins' },
+]
+
+const statusFilterOptions = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'SUSPENDED', label: 'Suspended' },
+]
+
+const newUserRoleOptions = [
+  { value: 'LECTURER', label: 'Lecturer' },
+  { value: 'STUDENT', label: 'Student' },
+  { value: 'ADMIN', label: 'Admin' },
+]
+
+const newUserDeptOptions = computed(() => [
+  { value: '', label: 'None' },
+  ...(catalog.value?.departments || []).map((d) => ({ value: d.id, label: d.name })),
+])
+
+const newUserConcOptions = computed(() => [
+  { value: '', label: 'None' },
+  ...(catalog.value?.concentrations || [])
+    .filter((x) => !newUser.departmentId || x.departmentId === newUser.departmentId)
+    .map((c) => ({ value: c.id, label: c.name })),
+])
 
 const showAdd = ref(false)
 const newUser = reactive({
@@ -95,101 +127,83 @@ async function sendInvite(id: string) {
     >
       <template #actions>
         <UiButton :variant="showAdd ? 'outline' : 'default'" size="sm" @click="showAdd = !showAdd">
-          <X v-if="showAdd" class="h-3.5 w-3.5" aria-hidden="true" />
-          <Plus v-else class="h-3.5 w-3.5" aria-hidden="true" />
+          <X v-if="showAdd" aria-hidden="true" />
+          <Plus v-else aria-hidden="true" />
           {{ showAdd ? 'Cancel' : 'Add User' }}
         </UiButton>
       </template>
     </UiPageHeader>
 
-    <section v-if="showAdd" class="rounded-lg border bg-sidebar/60 p-6 space-y-4">
-      <h2 class="text-sm font-semibold">Create User (sends password setup link)</h2>
-      <form class="grid gap-4 sm:grid-cols-3" @submit.prevent="createUser">
-        <div class="space-y-1">
-          <label for="new-user-id" class="block text-xs font-medium text-foreground">ID / Username</label>
-          <UiInput id="new-user-id" v-model="newUser.identityNumber" placeholder="LEC-003 or STU-2026-010" required />
-        </div>
-        <div class="space-y-1">
-          <label for="new-user-name" class="block text-xs font-medium text-foreground">Full Name</label>
-          <UiInput id="new-user-name" v-model="newUser.name" placeholder="Full Name" required />
-        </div>
-        <div class="space-y-1">
-          <label for="new-user-email" class="block text-xs font-medium text-foreground">Email</label>
-          <UiInput id="new-user-email" v-model="newUser.email" type="email" placeholder="user@university.edu" required />
-        </div>
-        <div class="space-y-1">
-          <label for="new-user-role" class="block text-xs font-medium text-foreground">Role</label>
-          <UiSelect id="new-user-role" v-model="newUser.role">
-            <option value="LECTURER">Lecturer</option>
-            <option value="STUDENT">Student</option>
-            <option value="ADMIN">Admin</option>
-          </UiSelect>
-        </div>
-        <div class="space-y-1">
-          <label for="new-user-dept" class="block text-xs font-medium text-foreground">Department (optional)</label>
-          <UiSelect id="new-user-dept" v-model="newUser.departmentId">
-            <option value="">None</option>
-            <option v-for="d in catalog?.departments || []" :key="d.id" :value="d.id">{{ d.name }}</option>
-          </UiSelect>
-        </div>
-        <div class="space-y-1">
-          <label for="new-user-conc" class="block text-xs font-medium text-foreground">Concentration (optional)</label>
-          <UiSelect id="new-user-conc" v-model="newUser.concentrationId">
-            <option value="">None</option>
-            <option
-              v-for="c in (catalog?.concentrations || []).filter((x) => !newUser.departmentId || x.departmentId === newUser.departmentId)"
-              :key="c.id"
-              :value="c.id"
-            >
-              {{ c.name }}
-            </option>
-          </UiSelect>
-        </div>
-        <div class="sm:col-span-3 flex gap-2">
-          <UiButton type="submit">Create &amp; Send Invite</UiButton>
-          <UiButton variant="ghost" type="button" @click="showAdd = false">Cancel</UiButton>
-        </div>
-      </form>
-    </section>
+    <UiCard v-if="showAdd">
+      <UiCardHeader>
+        <UiCardTitle>Create User (sends password setup link)</UiCardTitle>
+      </UiCardHeader>
+      <UiCardContent>
+        <form class="grid gap-4 sm:grid-cols-3" @submit.prevent="createUser">
+          <div class="space-y-1">
+            <UiLabel for="new-user-id">ID / Username</UiLabel>
+            <UiInput id="new-user-id" v-model="newUser.identityNumber" placeholder="LEC-003 or STU-2026-010" required />
+          </div>
+          <div class="space-y-1">
+            <UiLabel for="new-user-name">Full Name</UiLabel>
+            <UiInput id="new-user-name" v-model="newUser.name" placeholder="Full Name" required />
+          </div>
+          <div class="space-y-1">
+            <UiLabel for="new-user-email">Email</UiLabel>
+            <UiInput id="new-user-email" v-model="newUser.email" type="email" placeholder="user@university.edu" required />
+          </div>
+          <div class="space-y-1">
+            <UiLabel for="new-user-role">Role</UiLabel>
+            <UiSelect id="new-user-role" v-model="newUser.role" :options="newUserRoleOptions" />
+          </div>
+          <div class="space-y-1">
+            <UiLabel for="new-user-dept">Department (optional)</UiLabel>
+            <UiSelect id="new-user-dept" v-model="newUser.departmentId" :options="newUserDeptOptions" />
+          </div>
+          <div class="space-y-1">
+            <UiLabel for="new-user-conc">Concentration (optional)</UiLabel>
+            <UiSelect id="new-user-conc" v-model="newUser.concentrationId" :options="newUserConcOptions" />
+          </div>
+          <div class="flex gap-2 sm:col-span-3">
+            <UiButton type="submit">Create &amp; Send Invite</UiButton>
+            <UiButton variant="ghost" type="button" @click="showAdd = false">Cancel</UiButton>
+          </div>
+        </form>
+      </UiCardContent>
+    </UiCard>
 
-    <search class="flex flex-wrap items-end gap-3">
-      <div class="flex-1 min-w-[200px] max-w-xs space-y-1">
-        <label for="users-search" class="visually-hidden">Search users</label>
+    <div class="flex flex-wrap items-end gap-3" role="search">
+      <div class="min-w-[200px] max-w-xs flex-1 space-y-1">
+        <UiLabel for="users-search" class="visually-hidden">Search users</UiLabel>
         <UiInput id="users-search" v-model="search" type="search" placeholder="Search name, ID, email..." />
       </div>
       <div class="w-40 space-y-1">
-        <label for="users-role" class="visually-hidden">Filter by role</label>
-        <UiSelect id="users-role" v-model="roleFilter">
-          <option value="">All roles</option>
-          <option value="STUDENT">Students</option>
-          <option value="LECTURER">Lecturers</option>
-          <option value="ADMIN">Admins</option>
-        </UiSelect>
+        <UiLabel for="users-role" class="visually-hidden">Filter by role</UiLabel>
+        <UiSelect id="users-role" v-model="roleFilter" :options="roleFilterOptions" />
       </div>
       <div class="w-40 space-y-1">
-        <label for="users-status" class="visually-hidden">Filter by status</label>
-        <UiSelect id="users-status" v-model="statusFilter">
-          <option value="">All statuses</option>
-          <option value="PENDING">Pending</option>
-          <option value="ACTIVE">Active</option>
-          <option value="SUSPENDED">Suspended</option>
-        </UiSelect>
+        <UiLabel for="users-status" class="visually-hidden">Filter by status</UiLabel>
+        <UiSelect id="users-status" v-model="statusFilter" :options="statusFilterOptions" />
       </div>
-    </search>
+    </div>
 
-    <p v-if="!data?.items?.length" class="border-t border-b py-10 text-center text-sm text-muted-foreground">
-      No matching users found.
-    </p>
+    <EmptyState
+      v-if="!data?.items?.length"
+      title="No matching users found"
+      description="Try a different search or clear the filters."
+    >
+      <template #icon><Users /></template>
+    </EmptyState>
 
     <template v-else>
       <!-- Mobile stacked list -->
       <ul class="divide-y border-t border-b sm:hidden">
-        <li v-for="u in data.items" :key="u.id" class="py-4 space-y-2.5">
+        <li v-for="u in data.items" :key="u.id" class="space-y-2.5 py-4">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <p class="font-medium text-sm">{{ u.name }}</p>
+              <p class="text-sm font-medium">{{ u.name }}</p>
               <p class="text-xs text-muted-foreground">{{ u.email }}</p>
-              <p class="text-xs font-mono text-muted-foreground tabular-nums mt-0.5">{{ u.identityNumber }} · {{ u.role }}</p>
+              <p class="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">{{ u.identityNumber }} · {{ u.role }}</p>
             </div>
             <UiStatusBadge :status="u.accountStatus" />
           </div>
@@ -211,36 +225,36 @@ async function sendInvite(id: string) {
       </ul>
 
       <!-- Desktop semantic table -->
-      <div class="hidden sm:block border-t border-b overflow-x-auto">
-        <table class="w-full text-[13.5px]">
-          <caption class="visually-hidden">System user accounts and approval status</caption>
-          <thead class="border-b bg-muted/70 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th scope="col" class="px-4 py-2.5 font-medium">ID</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Name</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Role</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Program</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Status</th>
-              <th scope="col" class="px-4 py-2.5 font-medium text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            <tr v-for="u in data.items" :key="u.id" class="hover:bg-muted/40">
-              <td class="px-4 py-3 font-mono text-xs tabular-nums whitespace-nowrap">{{ u.identityNumber }}</td>
-              <td class="px-4 py-3">
+      <div class="hidden border-t border-b sm:block">
+        <UiTable>
+          <UiTableCaption>System user accounts and approval status</UiTableCaption>
+          <UiTableHeader>
+            <UiTableRow>
+              <UiTableHead>ID</UiTableHead>
+              <UiTableHead>Name</UiTableHead>
+              <UiTableHead>Role</UiTableHead>
+              <UiTableHead>Program</UiTableHead>
+              <UiTableHead>Status</UiTableHead>
+              <UiTableHead class="text-right">Actions</UiTableHead>
+            </UiTableRow>
+          </UiTableHeader>
+          <UiTableBody>
+            <UiTableRow v-for="u in data.items" :key="u.id">
+              <UiTableCell class="whitespace-nowrap font-mono text-xs tabular-nums">{{ u.identityNumber }}</UiTableCell>
+              <UiTableCell>
                 <div class="font-medium">{{ u.name }}</div>
                 <div class="text-xs text-muted-foreground">{{ u.email }}</div>
-              </td>
-              <td class="px-4 py-3 text-xs">
+              </UiTableCell>
+              <UiTableCell class="text-xs">
                 <div class="font-medium">{{ u.role }}</div>
                 <div v-if="u.studentStage" class="text-muted-foreground">{{ u.studentStage }}</div>
-              </td>
-              <td class="px-4 py-3 text-xs text-muted-foreground">
+              </UiTableCell>
+              <UiTableCell class="text-xs text-muted-foreground">
                 {{ u.departmentName || '—' }}
                 <div v-if="u.concentrationName">{{ u.concentrationName }}</div>
-              </td>
-              <td class="px-4 py-3"><UiStatusBadge :status="u.accountStatus" /></td>
-              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+              </UiTableCell>
+              <UiTableCell><UiStatusBadge :status="u.accountStatus" /></UiTableCell>
+              <UiTableCell class="space-x-1.5 whitespace-nowrap text-right">
                 <UiButton
                   v-if="u.accountStatus !== 'ACTIVE'"
                   size="sm"
@@ -259,10 +273,10 @@ async function sendInvite(id: string) {
                 <UiButton variant="ghost" size="sm" @click="sendInvite(u.id)">
                   Reset Link
                 </UiButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </UiTableCell>
+            </UiTableRow>
+          </UiTableBody>
+        </UiTable>
       </div>
     </template>
   </div>

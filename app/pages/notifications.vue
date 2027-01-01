@@ -52,10 +52,13 @@ async function markOneRead(id: string) {
       </template>
     </UiPageHeader>
 
-    <div v-if="!data?.items?.length" class="border-t border-b py-12 text-center space-y-2">
-      <Bell class="mx-auto h-6 w-6 text-muted-foreground" aria-hidden="true" />
-      <p class="text-sm text-muted-foreground">No notifications yet.</p>
-    </div>
+    <EmptyState
+      v-if="!data?.items?.length"
+      title="No notifications yet"
+      description="Guidance notes, review results, and schedule updates will appear here."
+    >
+      <template #icon><Bell /></template>
+    </EmptyState>
 
     <ul v-else class="divide-y border-b">
       <li

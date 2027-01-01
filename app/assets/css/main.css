@@ -4,47 +4,63 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 45 20% 98%;
     --foreground: 240 6% 10%;
     --card: 0 0% 100%;
     --card-foreground: 240 6% 10%;
-    --sidebar: 240 5% 98%;
-    --primary: 215 55% 24%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    --sidebar: 45 15% 97%;
+    --primary: 215 55% 30%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
+    --secondary: 45 10% 95%;
     --secondary-foreground: 240 6% 10%;
-    --muted: 240 5% 97%;
+    --muted: 45 12% 96%;
     --muted-foreground: 240 4% 44%;
-    --accent: 240 5% 96%;
+    --accent: 45 12% 94%;
     --accent-foreground: 240 6% 10%;
-    --destructive: 0 60% 35%;
+    --destructive: 0 50% 38%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 91%;
-    --input: 220 13% 84%;
-    --ring: 215 55% 24%;
+    --success: 152 45% 28%;
+    --success-foreground: 0 0% 100%;
+    --warning: 35 60% 36%;
+    --warning-foreground: 0 0% 100%;
+    --info: 215 55% 30%;
+    --info-foreground: 0 0% 100%;
+    --border: 40 12% 88%;
+    --input: 40 10% 82%;
+    --ring: 215 55% 30%;
     --radius: 0.5rem;
     color-scheme: light;
     accent-color: hsl(var(--primary));
   }
 
   .dark {
-    --background: 240 6% 8%;
-    --foreground: 240 5% 96%;
-    --card: 240 5% 10%;
-    --card-foreground: 240 5% 96%;
-    --sidebar: 240 6% 9.5%;
+    --background: 60 3% 8%;
+    --foreground: 43 22% 94%;
+    --card: 60 4% 11%;
+    --card-foreground: 43 22% 94%;
+    --popover: 60 4% 11%;
+    --popover-foreground: 43 22% 94%;
+    --sidebar: 60 4% 9.5%;
     --primary: 215 50% 66%;
-    --primary-foreground: 240 6% 8%;
-    --secondary: 240 4% 15%;
-    --secondary-foreground: 240 5% 96%;
-    --muted: 240 4% 13%;
-    --muted-foreground: 240 5% 64%;
-    --accent: 240 4% 15%;
-    --accent-foreground: 240 5% 96%;
-    --destructive: 0 55% 45%;
+    --primary-foreground: 60 3% 8%;
+    --secondary: 48 6% 15%;
+    --secondary-foreground: 43 22% 94%;
+    --muted: 48 5% 13%;
+    --muted-foreground: 43 7% 62%;
+    --accent: 48 6% 16%;
+    --accent-foreground: 43 22% 94%;
+    --destructive: 0 45% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 4% 18%;
-    --input: 240 4% 24%;
+    --success: 152 38% 58%;
+    --success-foreground: 60 3% 8%;
+    --warning: 38 58% 60%;
+    --warning-foreground: 60 3% 8%;
+    --info: 215 50% 66%;
+    --info-foreground: 60 3% 8%;
+    --border: 48 6% 14%;
+    --input: 48 6% 22%;
     --ring: 215 50% 66%;
     color-scheme: dark;
     accent-color: hsl(var(--primary));
@@ -81,33 +97,28 @@
   white-space: nowrap !important;
 }
 
-.tf-select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.625rem center;
-  background-size: 0.95rem 0.95rem;
-}
-
-.dark .tf-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
 @media print {
-  body > *:not(dialog[open]) {
-    display: none !important;
+  body * {
+    visibility: hidden !important;
   }
-  dialog[open] {
-    position: static !important;
-    border: none !important;
-    box-shadow: none !important;
+  [role="dialog"],
+  [role="dialog"] * {
+    visibility: visible !important;
+  }
+  [role="dialog"] {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform: none !important;
     max-width: 100% !important;
     width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
     margin: 0 !important;
     padding: 0 !important;
-  }
-  dialog::backdrop {
-    display: none !important;
   }
   .print-hide {
     display: none !important;

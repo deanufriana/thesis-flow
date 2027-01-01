@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download, FileDown, QrCode, Upload } from 'lucide-vue-next'
+import { Download, FileDown, FileText, QrCode, Upload } from 'lucide-vue-next'
 import { useToast } from '~/composables/useToast'
 import { useDemoPreview } from '~/composables/useDemoPreview'
 import { apiHref, formatDate, formatFileSize, pluralize } from '~/utils/format'
@@ -29,6 +29,13 @@ const docType = ref('PROPOSAL')
 const docNote = ref('')
 const selectedFile = ref<File | null>(null)
 const uploading = ref(false)
+
+const docTypeOptions = [
+  { value: 'PROPOSAL', label: 'Proposal' },
+  { value: 'THESIS_DRAFT', label: 'Thesis Draft' },
+  { value: 'REVISION', label: 'Revision' },
+  { value: 'THESIS_FINAL', label: 'Final Thesis' },
+]
 
 async function uploadPdf() {
   if (!thesisId.value || !selectedFile.value) return
@@ -100,7 +107,7 @@ function downloadDocument(doc: any) {
 </script>
 
 <template>
-  <div v-if="!thesisId" class="max-w-lg py-10 space-y-3">
+  <div v-if="!thesisId" class="max-w-lg space-y-3 py-10">
     <h1 id="page-heading" tabindex="-1" class="font-serif text-2xl font-semibold">No approved thesis yet</h1>
     <p class="text-sm text-muted-foreground">Submit a thesis idea first to begin your supervision process.</p>
     <UiButton to="/student/ideas">Go to Thesis Ideas</UiButton>
@@ -109,7 +116,7 @@ function downloadDocument(doc: any) {
   <!-- 2/3 Reading Column + 1/3 Sticky Metadata Rail -->
   <div v-else-if="detail?.thesis" class="grid gap-10 lg:grid-cols-12">
     <!-- Main Column -->
-    <div class="lg:col-span-8 space-y-8 min-w-0">
+    <div class="min-w-0 space-y-8 lg:col-span-8">
       <header class="space-y-3">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <UiStatusBadge :status="detail.thesis.stage" />
@@ -119,7 +126,7 @@ function downloadDocument(doc: any) {
         <h1
           id="page-heading"
           tabindex="-1"
-          class="font-serif text-2xl sm:text-3xl font-semibold leading-snug tracking-tight outline-none"
+          class="font-serif text-2xl font-semibold leading-snug tracking-tight outline-none sm:text-3xl"
         >
           {{ detail.thesis.title }}
         </h1>
@@ -141,11 +148,11 @@ function downloadDocument(doc: any) {
             {{ pluralize(detail.guidanceLogs.length, 'entry', 'entries') }}
           </span>
         </div>
-        <p v-if="!detail.guidanceLogs.length" class="text-sm text-muted-foreground py-3">
+        <p v-if="!detail.guidanceLogs.length" class="py-3 text-sm text-muted-foreground">
           No guidance entries recorded yet.
         </p>
         <ol v-else class="divide-y border-b">
-          <li v-for="log in detail.guidanceLogs" :key="log.id" class="py-4 space-y-1.5">
+          <li v-for="log in detail.guidanceLogs" :key="log.id" class="space-y-1.5 py-4">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-medium text-foreground">{{ log.lecturerName }}</span>
               <span class="font-mono text-muted-foreground tabular-nums">{{ formatDate(log.meetingDate) }}</span>
@@ -159,12 +166,16 @@ function downloadDocument(doc: any) {
       <section class="space-y-3">
         <h2 class="text-sm font-semibold">Documents</h2>
 
-        <p v-if="!detail.documents.length" class="border-t border-b py-6 text-center text-sm text-muted-foreground">
-          No documents uploaded yet.
-        </p>
+        <EmptyState
+          v-if="!detail.documents.length"
+          title="No documents uploaded yet"
+          description="Upload a PDF draft to start your version history."
+        >
+          <template #icon><FileText /></template>
+        </EmptyState>
 
         <template v-else>
-          <!-- Mobile stacked view (no horizontal overflow hiding actions) -->
+          <!-- Mobile stacked view -->
           <ul class="divide-y border-t border-b sm:hidden">
             <li v-for="doc in detail.documents" :key="doc.id" class="flex items-start justify-between gap-3 py-3.5">
               <div class="min-w-0 space-y-1">
@@ -181,32 +192,32 @@ function downloadDocument(doc: any) {
                 :aria-label="`Download ${doc.originalName}`"
                 @click="downloadDocument(doc)"
               >
-                <Download class="h-3.5 w-3.5" aria-hidden="true" />
+                <Download aria-hidden="true" />
               </UiButton>
             </li>
           </ul>
 
           <!-- Desktop semantic table -->
-          <div class="hidden sm:block border-t border-b overflow-x-auto">
-            <table class="w-full text-[13.5px]">
-              <caption class="visually-hidden">Uploaded thesis documents and versions</caption>
-              <thead class="bg-muted/70 text-left text-[11px] uppercase tracking-wider text-muted-foreground border-b">
-                <tr>
-                  <th scope="col" class="px-3 py-2.5 font-medium">Type</th>
-                  <th scope="col" class="px-3 py-2.5 font-medium">Ver</th>
-                  <th scope="col" class="px-3 py-2.5 font-medium">File</th>
-                  <th scope="col" class="px-3 py-2.5 font-medium text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y">
-                <tr v-for="doc in detail.documents" :key="doc.id" class="hover:bg-muted/40">
-                  <td class="px-3 py-2.5"><UiStatusBadge :status="doc.docType" /></td>
-                  <td class="px-3 py-2.5 font-mono text-xs tabular-nums">v{{ doc.version }}</td>
-                  <td class="px-3 py-2.5">
+          <div class="hidden border-t border-b sm:block">
+            <UiTable>
+              <UiTableCaption>Uploaded thesis documents and versions</UiTableCaption>
+              <UiTableHeader>
+                <UiTableRow>
+                  <UiTableHead>Type</UiTableHead>
+                  <UiTableHead>Ver</UiTableHead>
+                  <UiTableHead>File</UiTableHead>
+                  <UiTableHead class="text-right">Action</UiTableHead>
+                </UiTableRow>
+              </UiTableHeader>
+              <UiTableBody>
+                <UiTableRow v-for="doc in detail.documents" :key="doc.id">
+                  <UiTableCell><UiStatusBadge :status="doc.docType" /></UiTableCell>
+                  <UiTableCell class="font-mono text-xs tabular-nums">v{{ doc.version }}</UiTableCell>
+                  <UiTableCell>
                     <div class="font-medium">{{ doc.originalName }}</div>
                     <div v-if="doc.note" class="text-xs text-muted-foreground">{{ doc.note }}</div>
-                  </td>
-                  <td class="px-3 py-2.5 text-right">
+                  </UiTableCell>
+                  <UiTableCell class="text-right">
                     <UiButton
                       v-if="isDemo"
                       variant="outline"
@@ -214,7 +225,7 @@ function downloadDocument(doc: any) {
                       :aria-label="`Download ${doc.originalName}`"
                       @click="downloadDocument(doc)"
                     >
-                      <Download class="h-3.5 w-3.5" aria-hidden="true" />
+                      <Download aria-hidden="true" />
                     </UiButton>
                     <UiButton
                       v-else
@@ -223,43 +234,31 @@ function downloadDocument(doc: any) {
                       size="icon"
                       :aria-label="`Download ${doc.originalName}`"
                     >
-                      <Download class="h-3.5 w-3.5" aria-hidden="true" />
+                      <Download aria-hidden="true" />
                     </UiButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </UiTableCell>
+                </UiTableRow>
+              </UiTableBody>
+            </UiTable>
           </div>
         </template>
       </section>
     </div>
 
     <!-- Sticky Right Metadata Rail -->
-    <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-[72px] lg:self-start">
-      <div
-        v-if="detail.thesis.finalScore"
-        class="rounded-lg border border-[#D1E7DA] bg-[#EEF6F1] p-4 flex items-center justify-between dark:border-emerald-900 dark:bg-emerald-950/50"
-      >
-        <div>
-          <p class="text-xs font-medium text-[#1F5C3F] dark:text-emerald-300">Final Grade Published</p>
-          <p class="text-[11px] text-[#1F5C3F]/80 dark:text-emerald-400">Thesis completed</p>
-        </div>
-        <div class="text-right">
-          <span class="font-serif text-2xl font-semibold text-[#1F5C3F] dark:text-emerald-300">
-            {{ detail.thesis.finalGrade }}
-          </span>
-          <span class="block text-[11px] font-mono tabular-nums text-[#1F5C3F]/80 dark:text-emerald-400">
-            {{ detail.thesis.finalScore }}
-          </span>
-        </div>
-      </div>
+    <aside class="space-y-6 lg:sticky lg:top-[72px] lg:col-span-4 lg:self-start">
+      <UiAlert v-if="detail.thesis.finalScore" variant="success" class="space-y-1">
+        <p class="font-medium">Final Grade Published</p>
+        <p class="opacity-80">Thesis completed</p>
+        <p class="font-mono tabular-nums">{{ detail.thesis.finalGrade }} · {{ detail.thesis.finalScore }}</p>
+      </UiAlert>
 
       <div class="space-y-2.5 border-b pb-5">
-        <UiButton class="w-full" @click="openGuidanceCard">
-          <FileDown class="h-4 w-4" aria-hidden="true" /> Download Guidance Card PDF
+        <UiButton block @click="openGuidanceCard">
+          <FileDown aria-hidden="true" /> Download Guidance Card PDF
         </UiButton>
-        <UiButton :to="`/verify/${detail.thesis.qrToken}`" target="_blank" variant="outline" class="w-full">
-          <QrCode class="h-4 w-4" aria-hidden="true" /> Open QR Verification
+        <UiButton :to="`/verify/${detail.thesis.qrToken}`" target="_blank" variant="outline" block>
+          <QrCode aria-hidden="true" /> Open QR Verification
         </UiButton>
       </div>
 
@@ -278,21 +277,16 @@ function downloadDocument(doc: any) {
         <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Upload Draft</h3>
         <form class="space-y-3" @submit.prevent="uploadPdf">
           <div class="space-y-1">
-            <label for="doc-type" class="block text-xs font-medium text-foreground">Document Type</label>
-            <UiSelect id="doc-type" v-model="docType">
-              <option value="PROPOSAL">Proposal</option>
-              <option value="THESIS_DRAFT">Thesis Draft</option>
-              <option value="REVISION">Revision</option>
-              <option value="THESIS_FINAL">Final Thesis</option>
-            </UiSelect>
+            <UiLabel for="doc-type">Document Type</UiLabel>
+            <UiSelect id="doc-type" v-model="docType" :options="docTypeOptions" />
           </div>
           <FileDropzone v-model="selectedFile" />
           <div class="space-y-1">
-            <label for="doc-note" class="block text-xs font-medium text-foreground">Version Note (optional)</label>
+            <UiLabel for="doc-note">Version Note (optional)</UiLabel>
             <UiInput id="doc-note" v-model="docNote" placeholder="Short note about this version..." />
           </div>
-          <UiButton type="submit" size="sm" class="w-full" :disabled="uploading || !selectedFile">
-            <Upload class="h-3.5 w-3.5" aria-hidden="true" /> {{ uploading ? 'Uploading...' : 'Upload PDF' }}
+          <UiButton type="submit" size="sm" block :disabled="uploading || !selectedFile">
+            <Upload aria-hidden="true" /> {{ uploading ? 'Uploading...' : 'Upload PDF' }}
           </UiButton>
         </form>
       </section>

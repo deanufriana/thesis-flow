@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { BookOpen } from 'lucide-vue-next'
+
 definePageMeta({ middleware: 'auth' })
 
 const { data } = await useFetch<{
@@ -21,14 +23,18 @@ const { data } = await useFetch<{
       subtitle="Review proposals, record guidance notes, and approve final theses."
     />
 
-    <p v-if="!data?.items?.length" class="border-t border-b py-10 text-center text-sm text-muted-foreground">
-      No supervised theses found.
-    </p>
+    <EmptyState
+      v-if="!data?.items?.length"
+      title="No supervised theses found"
+      description="Theses assigned to you for supervision will appear here."
+    >
+      <template #icon><BookOpen /></template>
+    </EmptyState>
 
     <template v-else>
       <!-- Mobile stacked view -->
       <ul class="divide-y border-t border-b sm:hidden">
-        <li v-for="t in data.items" :key="t.id" class="py-4 space-y-2.5">
+        <li v-for="t in data.items" :key="t.id" class="space-y-2.5 py-4">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="font-serif text-base font-semibold leading-snug">{{ t.title }}</p>
@@ -43,31 +49,31 @@ const { data } = await useFetch<{
       </ul>
 
       <!-- Desktop semantic table -->
-      <div class="hidden sm:block border-t border-b overflow-x-auto">
-        <table class="w-full text-[13.5px]">
-          <caption class="visually-hidden">List of theses assigned to you for supervision</caption>
-          <thead class="border-b bg-muted/70 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th scope="col" class="px-4 py-2.5 font-medium">Student</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Title</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Stage</th>
-              <th scope="col" class="px-4 py-2.5 font-medium text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            <tr v-for="t in data.items" :key="t.id" class="hover:bg-muted/40">
-              <td class="px-4 py-3 whitespace-nowrap">
+      <div class="hidden border-t border-b sm:block">
+        <UiTable>
+          <UiTableCaption>List of theses assigned to you for supervision</UiTableCaption>
+          <UiTableHeader>
+            <UiTableRow>
+              <UiTableHead>Student</UiTableHead>
+              <UiTableHead>Title</UiTableHead>
+              <UiTableHead>Stage</UiTableHead>
+              <UiTableHead class="text-right">Action</UiTableHead>
+            </UiTableRow>
+          </UiTableHeader>
+          <UiTableBody>
+            <UiTableRow v-for="t in data.items" :key="t.id">
+              <UiTableCell class="whitespace-nowrap">
                 <div class="font-medium">{{ t.studentName }}</div>
-                <div class="text-xs font-mono text-muted-foreground tabular-nums">{{ t.studentIdNumber }}</div>
-              </td>
-              <td class="px-4 py-3 font-medium">{{ t.title }}</td>
-              <td class="px-4 py-3"><UiStatusBadge :status="t.stage" /></td>
-              <td class="px-4 py-3 text-right">
+                <div class="font-mono text-xs text-muted-foreground tabular-nums">{{ t.studentIdNumber }}</div>
+              </UiTableCell>
+              <UiTableCell class="font-medium">{{ t.title }}</UiTableCell>
+              <UiTableCell><UiStatusBadge :status="t.stage" /></UiTableCell>
+              <UiTableCell class="text-right">
                 <UiButton :to="`/lecturer/theses/${t.id}`" variant="outline" size="sm">Open</UiButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </UiTableCell>
+            </UiTableRow>
+          </UiTableBody>
+        </UiTable>
       </div>
     </template>
   </div>
